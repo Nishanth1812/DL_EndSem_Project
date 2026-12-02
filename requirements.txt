@@ -1,0 +1,13 @@
+# Unpinned: versions that worked are recorded in cnn_mlp/results/*/env.* per run.
+# Upstream tokamark / tokamark_baseline are cloned and installed by scripts/setup.sh.
+torch
+numpy
+scipy
+pandas
+matplotlib
+contourpy
+pyyaml
+torchinfo
+huggingface_hub
+hf_xet
+pytest

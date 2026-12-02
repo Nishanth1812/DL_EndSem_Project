@@ -60,42 +60,27 @@ To transition beyond baseline reproduction into defense-worthy novel DL research
 ## 4. Repository Structure
 
 ```
-DL_EndSem_Project/
-├── README.md                      <-- This team overview
-├── ARCHITECTURE.md                <-- Upstream S3 vs. Hugging Face data pipeline documentation
-├── kaggle_main.py                 <-- Entry point for Kaggle batch training (LSTM)
-├── run.py                         <-- CLI wrapper for upstream baseline training/eval
-├── configs/
-│   └── baseline.yaml              <-- Model hyperparameters & hang-proof dataloader configuration
-├── patches/
-│   └── tokamark_baseline.patch    <-- Validation frequency patch
-├── download.py                    <-- Hugging Face tar archive downloader & zarr extractor
-├── setup.sh                       <-- Kaggle environment initialization script
-│
-└── cnn_mlp/                       <-- Dedicated CNN-MLP & Novel Research Modules Track
-    ├── README.md                  <-- CNN-MLP architecture reference & guide
-    ├── src/
-    │   ├── pipeline.py            <-- Unified baseline + Module 2 Failure-Aware pipeline
-    │   ├── robustness.py          <-- 63-task sensor corruption evaluation harness
-    │   ├── tokamark_baseline_kaggle.ipynb   <-- 1-click Kaggle training notebook (Dual T4 GPUs)
-    │   └── tokamark_robustness_kaggle.ipynb <-- 1-click Kaggle robustness sweep notebook
-    ├── walkthrough/
-    │   ├── 01_pipeline_cnn_mlp.ipynb        <-- Interactive training walkthrough
-    │   └── 02_sensor_robustness.ipynb       <-- Interactive robustness walkthrough
-    ├── docs/
-    │   ├── presentation_4_modules.html      <-- 20-slide interactive browser presentation
-    │   ├── NOVEL_MODULES_DEEP_DIVE.md       <-- Comprehensive 30 KB technical deep dive
-    │   ├── ARCHITECTURE.md                  <-- CNN-MLP tensor shapes and mathematics
-    │   ├── EXPLAINED.md                     <-- Plain-English system guide
-    │   └── VIVA.md                          <-- Comprehensive defense Q&A guide
-    ├── PPT/
-    │   ├── Team_15_Final_Review.tex         <-- 38-frame widescreen LaTeX Beamer slide deck
-    │   └── figures/                         <-- Publication loss curves & 2D reconstruction plots
-    └── scripts/
-        ├── check_nb.py                      <-- Validates pipeline.py and notebook synchronization
-        ├── check_slides.py                  <-- Beamer slide compilation checker
-        └── sync_nb.py                       <-- Keeps Kaggle notebook writefile cell byte-identical
+.
+├── README.md
+├── requirements.txt, pyproject.toml   <-- Dependencies; pytest config
+├── configs/baseline.yaml              <-- LSTM baseline hyperparameters (num_workers: 0 avoids Docker shm hangs)
+├── patches/tokamark_baseline.patch    <-- Our changes to upstream tokamark_baseline (applied by setup.sh)
+├── scripts/                           <-- CNN+LSTM track entry points
+│   ├── setup.sh                       <-- Pinned upstream clones, deps, patch
+│   ├── download.py                    <-- Hugging Face tar downloader & zarr extractor
+│   ├── run.py                         <-- One baseline train + eval run
+│   └── kaggle_main.py                 <-- Kaggle batch driver (download, train on 2 GPUs, copy outputs)
+├── docs/                              <-- Reports, mid-review, LSTM pipeline architecture
+└── cnn_mlp/                           <-- CNN+MLP track and the 4 novel modules
+    ├── src/                           <-- pipeline.py, robustness.py, modules, Kaggle notebooks, study/
+    ├── tests/                         <-- CPU smoke tests (synthetic tensors)
+    ├── scripts/                       <-- Analysis, table builders, notebook sync (archive/ = one-offs)
+    ├── docs/                          <-- Architecture, viva guide, module deep dive
+    ├── PPT/, walkthrough/, kernels/, modal/   <-- Slides, notebooks, Kaggle/Modal job definitions
+    └── results/ (v1 runs), results_v2/ (ablation runs); each folder has a log and its settings
 ```
+
+Git-ignored locally: `external/` (upstream clones), `data/`, `runs/`, `.venv/`.
 
 ---
 
@@ -103,7 +88,7 @@ DL_EndSem_Project/
 
 ### Running the CNN+LSTM Track
 ```bash
-python kaggle_main.py
+python scripts/kaggle_main.py
 ```
 *(Uses `configs/baseline.yaml` with `num_workers: 0` to prevent Docker shared-memory freezes).*
 
@@ -112,3 +97,13 @@ python kaggle_main.py
 2. Select Accelerator: **GPU T4 x2**, Internet: **On**.
 3. Toggle `FAILURE_AWARE = 1` in Cell 2 to train the novel Failure-Aware + PINN model, or `FAILURE_AWARE = 0` for the baseline.
 4. Click **Run All**. Training finishes in ~2.5 hours and automatically saves `results.zip`.
+
+---
+
+## 6. Local Setup & Tests
+
+```bash
+pip install -r requirements.txt
+bash scripts/setup.sh          # clones pinned upstream repos into external/
+pytest                         # CPU smoke tests, ~1 min, needs runs/lstm_fa checkout
+```

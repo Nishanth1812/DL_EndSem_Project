@@ -105,4 +105,4 @@ the ablation rows differ only by the method, not by tuning. Cost: 6 trials x 300
 
 `TM_PINN_MODE` (measured|legacy), `TM_SELECT_SEED`, `TM_VARIANT`, `TM_RUN_TAG`, `TM_TUNED`, `TM_LR`, `TM_DROPOUT`, `TM_D_MODEL`, `TM_TX_LAYERS` (3), `TM_TX_HEADS` (4),
 `TM_TUNE_TRIALS`, `TM_TUNE_STEPS`, `TM_TUNE_SEED`. After editing `pipeline.py`: `python cnn_mlp/scripts/sync_nb.py && python cnn_mlp/scripts/check_nb.py`.
-Tests: `python cnn_mlp/src/test_pipeline_models.py` (CPU, ~1 min, synthetic tensors).
+Tests: `python cnn_mlp/tests/test_pipeline_models.py` (CPU, ~1 min, synthetic tensors).

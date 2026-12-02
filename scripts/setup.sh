@@ -4,6 +4,7 @@
 # GPU box: torch from PyPI on Linux already ships CUDA. On Windows it is CPU-only.
 set -e
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+[ -d "$DIR/patches" ] || DIR="$DIR/.."  # flat Kaggle copy, or scripts/ inside the repo
 clone() { [ -d external/$1 ] || { git clone -q https://github.com/UKAEA-IBM-STFC-Fusion-FMs/$1.git external/$1 && git -C external/$1 checkout -q $2; }; }
 clone tokamark 1a200f4588addaad2ae3d53d438d9e1946c09294
 clone tokamark_baseline 1e7c489653716a60ffe0b4c2a6a2e51883228695

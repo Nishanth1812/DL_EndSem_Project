@@ -1,6 +1,6 @@
 """CPU smoke tests for the models / variants / seeds / tuning in pipeline.py (synthetic tensors with the real shapes).
 
-Run:  python cnn_mlp/src/test_pipeline_models.py      (or pytest; ~1 min on CPU, no data, no GPU)
+Run:  python cnn_mlp/tests/test_pipeline_models.py      (or pytest; ~1 min on CPU, no data, no GPU)
 
 pipeline.py needs the TokaMark checkout only lazily (setup_imports), so we point TM_TOKAMARK / TM_BASELINE at the copy in
 runs/lstm_fa and stub `torchinfo` (imported by the baseline model files, only used for summaries).
@@ -8,7 +8,7 @@ runs/lstm_fa and stub `torchinfo` (imported by the baseline model files, only us
 import os, sys, json, types, subprocess, tempfile, warnings
 
 warnings.filterwarnings("ignore")
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src")  # the code under test
 REPO = os.path.dirname(os.path.dirname(HERE))
 os.environ.setdefault("TM_TOKAMARK", os.path.join(REPO, "runs", "lstm_fa", "tokamark"))
 os.environ.setdefault("TM_BASELINE", os.path.join(REPO, "runs", "lstm_fa", "tokamark_baseline"))

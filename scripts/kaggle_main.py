@@ -1,7 +1,7 @@
 """Kaggle batch entry: pull a slice of TokaMark, then train the upstream LSTM on the random split.
 
 Notebook settings: accelerator GPU T4, Internet on, the project files attached as a dataset
-(kaggle_main.py, setup.sh, download.py, run.py, configs/, patches/). One cell:
+(scripts/*.py, scripts/setup.sh, configs/, patches/; a flat copy also works). One cell:
     !python /kaggle/input/<dataset>/kaggle_main.py
 then Save Version -> Save & Run All. Logs, checkpoints and metrics land in /kaggle/working/out.
 
@@ -20,6 +20,7 @@ SESSION_S = 12 * 3600 - 90 * 60  # session cap minus a reserve for evaluation + 
 DATA_MIN = 75  # how long to spend on data; training gets everything after that
 NEED_GB = 20  # ~1.5 GB per 1000 shots of task_1-3 arrays, plus the 2 GB tar being staged
 SRC = Path(__file__).resolve().parent
+ROOT = SRC if (SRC / "configs").is_dir() else SRC.parent  # flat Kaggle dataset, or scripts/ inside the repo
 W = Path("/kaggle/temp" if os.path.isdir("/kaggle/temp") else "/tmp") / "proj"  # not saved as notebook output
 OUT = Path("/kaggle/working/out")
 
@@ -30,8 +31,8 @@ if free < NEED_GB:  # fail now, not after hours of downloading
 os.chdir(W)
 for f in ("setup.sh", "download.py", "run.py"):
     shutil.copy(SRC / f, f)
-shutil.copytree(SRC / "configs", "configs", dirs_exist_ok=True)
-shutil.copytree(SRC / "patches", "patches", dirs_exist_ok=True)
+shutil.copytree(ROOT / "configs", "configs", dirs_exist_ok=True)
+shutil.copytree(ROOT / "patches", "patches", dirs_exist_ok=True)
 
 print(f"[{(time.time() - T0) / 60:.0f} min] {free:.0f} GB free; installing", flush=True)
 subprocess.run(["bash", "setup.sh"], check=True, env={**os.environ, "PIP": f"{sys.executable} -m pip install -q"})

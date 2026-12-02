@@ -66,10 +66,10 @@ code, untouched except for one optional config key (see §6).
 
 | File | Responsibility |
 | --- | --- |
-| `download.py` | Hub → lean local zarr + per-split shot lists. Time-boxed, resumable. |
-| `run.py` | One baseline run: preflight, train, evaluate, print NRMSE. |
-| `kaggle_main.py` | Session driver: install, download with a budget, one run per GPU, copy artifacts to `/kaggle/working`. |
-| `setup.sh` | Pinned clones, deps, applies `patches/tokamark_baseline.patch`. |
+| `scripts/download.py` | Hub → lean local zarr + per-split shot lists. Time-boxed, resumable. |
+| `scripts/run.py` | One baseline run: preflight, train, evaluate, print NRMSE. |
+| `scripts/kaggle_main.py` | Session driver: install, download with a budget, one run per GPU, copy artifacts to `/kaggle/working`. |
+| `scripts/setup.sh` | Pinned clones, deps, applies `patches/tokamark_baseline.patch`. |
 | `configs/baseline.yaml` | Upstream config, local paths, `data_splits_dir`. |
 
 ---
@@ -184,20 +184,20 @@ raising `--minutes` / `--max-gb`, nothing else changes.
 
 ```bash
 # one-off
-bash setup.sh
+bash scripts/setup.sh
 
 # data (repeatable; resumes where it stopped)
-python download.py                    # ~60 min budget
-python download.py --minutes 20       # short pull
-python download.py --batches 2        # just batch_00000/00001
-python download.py --max-gb 40        # allow the 15 large batches too
+python scripts/download.py                    # ~60 min budget
+python scripts/download.py --minutes 20       # short pull
+python scripts/download.py --batches 2        # just batch_00000/00001
+python scripts/download.py --max-gb 40        # allow the 15 large batches too
 
 # train + evaluate the random split
-python run.py --model lstm --gpu 0,1
-python run.py --model cnn --timeout 600   # cheap pipeline check
+python scripts/run.py --model lstm --gpu 0,1
+python scripts/run.py --model cnn --timeout 600   # cheap pipeline check
 
 # whole Kaggle session
-python kaggle_main.py
+python scripts/kaggle_main.py
 ```
 
 Artifacts: `runs/baseline/<split>/<model>/task_1-3/seed_<n>/` (checkpoints, logs) and
