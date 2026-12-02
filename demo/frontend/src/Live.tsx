@@ -67,8 +67,9 @@ function Module4Panel({ m }: { m: Module4 | null }) {
 }
 
 export function Live({ info }: { info: ShotsInfo }) {
-  const [shot, setShot] = useState(info.shots[0].shot)
-  const [window, setWindow] = useState(info.shots[0].windows[0])
+  const first = info.shots.find((s) => s.baseline_healthy) ?? info.shots[0] // demo opens on a shot whose clean baseline is sound
+  const [shot, setShot] = useState(first.shot)
+  const [window, setWindow] = useState(first.windows[Math.min(10, first.windows.length - 1)])
   const [dead, setDead] = useState<Dead>(() => info.branches.map(() => []))
   const [scenario, setScenario] = useState<string | null>('Clean')
   const cur = info.shots.find((s) => s.shot === shot)!
