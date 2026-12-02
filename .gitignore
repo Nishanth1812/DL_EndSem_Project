@@ -54,3 +54,8 @@ cnn_mlp/results_v2/module34/
 # Vendored upstream copies inside run results (originals live in external/)
 cnn_mlp/results/*/tokamark/
 cnn_mlp/results/*/tokamark_baseline/
+
+# demo
+demo/data/
+demo/frontend/node_modules/
+demo/frontend/dist/
