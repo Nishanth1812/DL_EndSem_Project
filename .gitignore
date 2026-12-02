@@ -50,3 +50,7 @@ cnn_mlp/results_v2/module34/
 !cnn_mlp/results/run_40gb_CNN_MLP_failure_aware/out/random/results/
 !cnn_mlp/results/run_40gb_CNN_MLP_failure_aware/out/random/results/task_1-3/
 !cnn_mlp/results/run_40gb_CNN_MLP_failure_aware/out/random/results/task_1-3/*.csv
+
+# Vendored upstream copies inside run results (originals live in external/)
+cnn_mlp/results/*/tokamark/
+cnn_mlp/results/*/tokamark_baseline/
