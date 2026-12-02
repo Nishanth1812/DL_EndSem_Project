@@ -98,8 +98,9 @@ class Engine:
     def truth(self, shot, wid):
         return self._truth[self._k(shot, wid)]
 
-    def predict(self, x, dead):
-        """x: per-branch arrays (no batch axis); dead[b]: dead probe indices of branch b. Returns psi (65, 65)."""
+    def predict(self, x, dead, mask=None):
+        """x: per-branch arrays (no batch axis); dead[b]: dead probe indices of branch b. Returns psi (65, 65).
+        mask: optional per-branch health flags overriding the one derived from `dead` (Module 4 passes its own)."""
         torch = self.torch
         xb, health = [], []
         for b, xi in enumerate(x):
@@ -113,6 +114,6 @@ class Engine:
             health.append(0.0 if len(idx) >= self.n_probes[b] else 1.0)
             xb.append(torch.from_numpy(xi)[None])
         with torch.no_grad():
-            kw = {"mask": torch.tensor([health])} if self.failure_aware else {}
+            kw = {"mask": torch.tensor([list(mask) if mask is not None else health], dtype=torch.float32)} if self.failure_aware else {}
             out = self.model(*xb, **kw)
         return out[0][0, 0].numpy().astype(np.float64)
