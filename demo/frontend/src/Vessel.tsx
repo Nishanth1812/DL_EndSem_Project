@@ -15,7 +15,7 @@ export function Vessel({ branches, dead, onProbe }: Props) {
   return (
     <svg viewBox="0 0 300 340" className="vessel" role="group" aria-label="Sensor layout (schematic)">
       <path d="M150 12 C 245 12, 290 80, 290 170 C 290 260, 245 328, 150 328 L 80 328 C 70 250, 70 90, 80 12 Z"
-        fill="#dfe5ea" stroke="#9aa7b2" strokeWidth="1.5" />
+        strokeWidth="1.5" />
       {Object.entries(RING).map(([b, k]) => {
         const br = branches[+b]
         if (!br) return null

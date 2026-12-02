@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { Geom } from './api'
 
-const STOPS = ['#0b1a38', '#27487f', '#3f7a8c', '#94b57a', '#f4e6a0'].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)))
+const STOPS = ['#000004', '#2d1160', '#721f81', '#b73779', '#f1605d', '#feb078', '#fcfdbf'].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)))
 const color = (t: number) => {
   const x = Math.min(0.9999, Math.max(0, t)) * (STOPS.length - 1)
   const i = Math.floor(x), f = x - i
@@ -53,7 +53,7 @@ export function Heatmap({ psi, range, geom, truthContour, predContour, label }: 
       }
     }
     draw(truthContour, '#ffffff', [])
-    if (predContour) draw(predContour, '#f5a623', [7, 5])
+    if (predContour) draw(predContour, '#2ee6a6', [7, 5])
   }, [psi, range, geom, truthContour, predContour])
   return (
     <canvas ref={ref} width={455} height={455} className="heat" role="img"
