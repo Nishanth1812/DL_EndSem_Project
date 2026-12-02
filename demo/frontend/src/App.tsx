@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { getShots, type ShotsInfo } from './api'
+import { Criticality } from './Criticality'
 import { Live } from './Live'
+import { Results } from './Results'
 
-const TABS = ['Live reconstruction'] as const
+const TABS = ['Live reconstruction', 'Sensor criticality', 'Results'] as const
 
 export default function App() {
   const [info, setInfo] = useState<ShotsInfo | null>(null)
@@ -22,6 +24,8 @@ export default function App() {
         {err && <p className="fail" role="alert">Cannot reach the backend: {err}</p>}
         {!info && !err && <p className="muted">Loading…</p>}
         {info && tab === 'Live reconstruction' && <Live info={info} />}
+        {info && tab === 'Sensor criticality' && <Criticality />}
+        {info && tab === 'Results' && <Results />}
       </main>
     </>
   )
