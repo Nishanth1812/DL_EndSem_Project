@@ -58,6 +58,7 @@ class Engine:
         nx = len([k for k in z0.files if k.startswith("x")])
         shapes = ([tuple(z0[f"x{i}"].shape[1:]) for i in range(nx)], [], [(1, 65, 65)])
         one = dict(shot_id=0, input=[np.zeros(sh, np.float32) for sh in shapes[0]], exogenous=[], y=[np.zeros(shapes[2][0], np.float32)])
+        R.P.CFG.update(failure_aware=bool(cfg.get("failure_aware")), dropout=cfg.get("dropout") or 0.0)  # pipeline reads CFG once at import: set per checkpoint
         model = R.make_model(types.SimpleNamespace(dataset=[one]), RL.test_meta(R), shapes=shapes)
         model.load_state_dict(torch.load(r["ckpt"], map_location="cpu", weights_only=False))
         self.model = model.eval()
