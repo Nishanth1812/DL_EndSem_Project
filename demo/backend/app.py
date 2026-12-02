@@ -11,6 +11,7 @@ from pydantic import BaseModel
 
 from demo.backend.engine import BRANCH_NAMES, DEMO_DATA, REPO, Engine, EngineLoadError
 from demo.backend.metrics import contour_cm, score
+from physics_evaluation import GEOM
 
 RESULTS = os.path.join(REPO, "cnn_mlp", "results_v2")
 RUN_DIRS = {"failure_aware": os.path.join(RESULTS, "kaggle_mlp_mask_s1"), "plain": os.path.join(RESULTS, "kaggle_mlp_plain_s1")}
@@ -83,7 +84,7 @@ class Live:
         e = self.main
         return dict(mode="live", branches=[dict(name=n, n_probes=p) for n, p in zip(BRANCH_NAMES, e.n_probes)],
                     shots=[dict(shot=s, windows=e.windows(s), baseline_healthy=bool(self.mit.baseline.get(s, True))) for s in e.shots()],
-                    scenarios=scenarios(e.n_probes))
+                    scenarios=scenarios(e.n_probes), geom=dict(r0=GEOM.r0, dr=GEOM.dr, z0=GEOM.z0, dz=GEOM.dz))
 
 
 class Replay:
