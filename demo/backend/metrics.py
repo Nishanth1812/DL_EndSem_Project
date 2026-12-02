@@ -26,14 +26,20 @@ def contour_cm(psi, level=None):
     return [] if level is None else [s.tolist() for s in _segments(psi, level)]
 
 
-def score(true_psi, pred_psi, truth):
-    """(boundary_error_cm | None, psi_b) against the EFIT boundary of this window (`truth` from efit_truth.TruthIndex).
-
-    The error is None when the prediction has no closed boundary loop at psi_b (the repo then reports a large placeholder), or a field is non-finite."""
+def physics(true_psi, pred_psi, truth):
+    """EFIT-mode scores of one window: boundary error (cm, None when the prediction has no closed boundary loop at psi_b or a field is
+    non-finite), its Hausdorff counterpart, the predicted boundary's wall clearance (cm, proxy wall) and the EFIT flux level psi_b."""
     true_psi, pred_psi = np.asarray(true_psi), np.asarray(pred_psi)
     if not (np.isfinite(true_psi).all() and np.isfinite(pred_psi).all()):
-        return None, None
+        return dict(err=None, haus=None, d_wall=None, psi_b=None)
     r = evaluate_window_physics(true_psi, pred_psi, truth=truth)
     b = r["boundary_mean_cm"]
     ok = bool(r.get("boundary_closed", True)) and np.isfinite(b)
-    return (float(b) if ok else None), float(r["psi_b"])
+    return dict(err=float(b) if ok else None, haus=float(r["boundary_hausdorff_cm"]) if ok else None,
+                d_wall=float(r["d_wall_pred_cm"]), psi_b=float(r["psi_b"]))
+
+
+def score(true_psi, pred_psi, truth):
+    """(boundary_error_cm | None, psi_b)."""
+    p = physics(true_psi, pred_psi, truth)
+    return p["err"], p["psi_b"]

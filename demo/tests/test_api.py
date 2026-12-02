@@ -50,7 +50,7 @@ def test_infer_all_dead_no_500(client, shots):
 
 def test_no_boundary_returns_null_not_50(client, shots, monkeypatch):
     live = client.app.state.backend
-    monkeypatch.setattr(live.mit, "run", lambda x, dead: dict(psi=np.zeros((65, 65)), route="module2", faults=[], delta_cm=1.0,
+    monkeypatch.setattr(live.mit, "run", lambda x, dead, **kw: dict(psi=np.zeros((65, 65)), route="module2", faults=[], delta_cm=1.0,
                                                            confidence="LOW", abort_alarm=False, clearance_cm=9.0, latency_ms={"total": 1.0}))
     r = client.post("/infer", json=body(shots)).json()
     assert r["boundary_error_cm"] is None and r["boundary_ok"] is False

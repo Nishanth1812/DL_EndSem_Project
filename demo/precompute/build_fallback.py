@@ -12,7 +12,7 @@ N_SHOTS = 3
 def main():
     live = Live(RUN_DIRS)
     shots = live.shots()
-    healthy = [s for s in shots["shots"] if s["baseline_healthy"]][:N_SHOTS]
+    healthy = sorted(shots["shots"], key=lambda s: not s["baseline_healthy"])[:N_SHOTS]  # healthy-baseline shots first
     entries = []
     for s in healthy:
         w = s["windows"][len(s["windows"]) // 2]

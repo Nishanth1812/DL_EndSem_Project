@@ -56,6 +56,9 @@ class Live:
         self.engines = {k: Engine(d) for k, d in run_dirs.items()}
         self.mit = Mitigation(self.engines["failure_aware"])
         self.main = self.engines["failure_aware"]
+        s = next(k for k, ok in self.mit.baseline.items() if ok)
+        for _ in range(2):  # warm-up: the first torch call is ~2 s
+            self.infer(InferReq(shot=s, window=self.main.windows(s)[0], dead=[[] for _ in range(self.main.n_branches)]))
 
     def infer(self, r: InferReq):
         e = self.engines.get(r.model)
@@ -66,7 +69,7 @@ class Live:
         x, y = e.get(r.shot, r.window)
         t0 = time.perf_counter()
         if r.mitigate:
-            m = self.mit.run(x, r.dead)
+            m = self.mit.run(x, r.dead, truth_psi=y, truth=e.truth(r.shot, r.window))
             psi = m.pop("psi")
         else:
             m, psi = None, e.predict(x, r.dead)
