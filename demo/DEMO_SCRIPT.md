@@ -1,13 +1,13 @@
 # Viva demo script (about 6 minutes)
 
 ## Before the panel arrives
-1. Double-click `run_demo.bat` at the repo root. Wait for "Application startup complete" (about 30 s). The browser opens on <http://localhost:8000>.
+1. Double-click `run_demo.bat` at the repo root. Wait for "Application startup complete" (about 30 s). The browser opens on <http://127.0.0.1:8000>.
 2. Check the badge top-right says **LIVE · CPU inference**. If it says **REPLAY**, the checkpoints did not load; the demo still works for the five preset scenarios (see Fallback).
 3. Open the three tabs once so nothing is cold. Pick shot **20509** (the only shot whose clean baseline is healthy).
 4. Keep the laptop on mains power and close other heavy programs. Inference is CPU only.
 
 ## Walkthrough
-**Live reconstruction** (shot 20509, window #28). Three maps: EFIT truth, baseline model, failure-aware model with Module 4. White line = EFIT plasma boundary, amber dashed = predicted boundary.
+**Live reconstruction** (shot 20509, window #28). Three maps: EFIT truth, baseline model, failure-aware model with Module 4. White line = EFIT plasma boundary, mint dashed = predicted boundary.
 
 | Click | Expected (measured on this laptop) | What to say |
 |---|---|---|
@@ -23,7 +23,7 @@ Then **click individual dots on the vessel** (or a group in the list) to kill se
 
 **Sensor criticality** tab: group Shapley bars (flux loops, solenoid current and the CCBV coils matter most), worst-case vs random k failures, minimal sensor set.
 
-**Results** tab: adaptive vs oracle routing table on held-out windows.
+**Results** tab: boundary error for each failure type, with the clean row as the reference.
 
 ## Questions to expect, honest answers
 - *Why ABSTAIN almost everywhere?* The conformal uncertainty (5 to 17 cm) is larger than the 5 cm wall safety margin, so the gauge declines to certify. The abort alarm is conservative for the same reason.

@@ -2,11 +2,14 @@ import { useEffect, useRef } from 'react'
 import type { Geom } from './api'
 
 const STOPS = ['#000004', '#2d1160', '#721f81', '#b73779', '#f1605d', '#feb078', '#fcfdbf'].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)))
-const color = (t: number) => {
-  const x = Math.min(0.9999, Math.max(0, t)) * (STOPS.length - 1)
+const LUT = Array.from({ length: 256 }, (_, n) => {
+  const x = (n / 255) * 0.9999 * (STOPS.length - 1)
   const i = Math.floor(x), f = x - i
   return STOPS[i].map((c, k) => Math.round(c + (STOPS[i + 1][k] - c) * f))
-}
+})
+const color = (t: number) => LUT[Math.round(Math.min(1, Math.max(0, t)) * 255)]
+const N = 65
+let img: HTMLCanvasElement | null = null // shared 65x65 offscreen canvas
 
 type Props = {
   psi: number[][] | null
@@ -24,12 +27,11 @@ export function Heatmap({ psi, range, geom, truthContour, predContour, label }: 
     const cv = ref.current
     if (!cv) return
     const ctx = cv.getContext('2d')!
-    const N = 65, S = cv.width / N
+    const S = cv.width / N
     ctx.clearRect(0, 0, cv.width, cv.height)
     if (!psi) return
     const [lo, hi] = range
-    const img = document.createElement('canvas')
-    img.width = img.height = N
+    img ??= Object.assign(document.createElement('canvas'), { width: N, height: N })
     const ictx = img.getContext('2d')!
     const d = ictx.createImageData(N, N)
     for (let r = 0; r < N; r++)

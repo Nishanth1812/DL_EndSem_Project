@@ -12,9 +12,12 @@ function useInfer(channel: string, shot: number, window: number, dead: Dead, mod
   const [slot, setSlot] = useState<Slot>(empty)
   useEffect(() => {
     setSlot((s) => ({ ...s, busy: true, err: null }))
-    infer(channel, { shot, window, dead, model, mitigate })
-      .then((res) => res && setSlot({ res, err: null, busy: false }))
-      .catch((e: Error) => setSlot((s) => ({ ...s, err: e.message, busy: false })))
+    const t = setTimeout(() => {
+      infer(channel, { shot, window, dead, model, mitigate })
+        .then((res) => res && setSlot({ res, err: null, busy: false }))
+        .catch((e: Error) => setSlot((s) => ({ ...s, err: e.message, busy: false })))
+    }, 120) // debounce: rapid clicks send one request; the server cannot cancel work already started
+    return () => clearTimeout(t)
   }, [channel, shot, window, dead, model, mitigate])
   return slot
 }

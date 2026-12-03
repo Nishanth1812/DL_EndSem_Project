@@ -3,6 +3,7 @@ import { getShots, type ShotsInfo } from './api'
 import { Criticality } from './Criticality'
 import { Live } from './Live'
 import { Results } from './Results'
+import { prefetch } from './useJson'
 
 const TABS = ['Live reconstruction', 'Sensor criticality', 'Results'] as const
 
@@ -10,7 +11,10 @@ export default function App() {
   const [info, setInfo] = useState<ShotsInfo | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [tab, setTab] = useState<(typeof TABS)[number]>(TABS[0])
-  useEffect(() => { getShots().then(setInfo).catch((e: Error) => setErr(e.message)) }, [])
+  useEffect(() => {
+    getShots().then(setInfo).catch((e: Error) => setErr(e.message))
+    prefetch('criticality').catch(() => {}); prefetch('results').catch(() => {})
+  }, [])
   return (
     <>
       <header className="top">
@@ -23,9 +27,9 @@ export default function App() {
       <main>
         {err && <p className="fail" role="alert">Cannot reach the backend: {err}</p>}
         {!info && !err && <p className="muted">Loading…</p>}
-        {info && tab === 'Live reconstruction' && <Live info={info} />}
-        {info && tab === 'Sensor criticality' && <Criticality />}
-        {info && tab === 'Results' && <Results />}
+        {info && <div hidden={tab !== 'Live reconstruction'}><Live info={info} /></div>}
+        <div hidden={tab !== 'Sensor criticality'}><Criticality /></div>
+        <div hidden={tab !== 'Results'}><Results /></div>
       </main>
     </>
   )
