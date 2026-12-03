@@ -21,30 +21,22 @@ export function Results() {
     <div className="page">
       <section className="card">
         <h3>Adaptive mitigation vs oracle routing</h3>
-        <p className="muted small">Mean boundary error (cm, EFIT-referenced) on held-out windows. The oracle is told the true fault type; the adaptive module has to detect it.</p>
+        <p className="muted small">Mean boundary error (cm, EFIT-referenced) on held-out windows. Adaptive = our system finds the fault itself. Oracle = it is told the fault (best case).</p>
         <table>
-          <thead><tr><th>Scenario</th><th>Adaptive</th><th>Oracle</th><th>Gap</th></tr></thead>
+          <thead><tr><th>Scenario</th><th>Adaptive</th><th>Oracle</th></tr></thead>
           <tbody>
             {rows.map((k) => {
               const a = (d.adaptive[k] as Row).boundary_mean_cm, o = d.oracle[k].boundary_mean_cm
               return (
                 <tr key={k}>
                   <td>{LABEL[k]}</td><td><b>{a.toFixed(2)}</b></td><td>{o.toFixed(2)}</td>
-                  <td className={a - o > 0.5 ? 'worse' : ''}>{a - o >= 0 ? '+' : ''}{(a - o).toFixed(2)}</td>
                 </tr>
               )
             })}
           </tbody>
         </table>
-        <p className="muted small">Cycle latency (median): <b>{(d.adaptive.latency_ms as number).toFixed(1)} ms</b>. {d._meta.latency}</p>
       </section>
-      <section className="card">
-        <h3>Caveats</h3>
-        <ul className="notes">
-          <li>{d._meta.note}</li>
-          <li>Latency measured on {d._meta.device}.</li>
-        </ul>
-      </section>
+      <p className="muted small">One checkpoint, one seed, CPU only. All errors are above the 2 cm design target.</p>
     </div>
   )
 }

@@ -44,7 +44,6 @@ function Card({ title, sub, slot, range, geom, truth, children }: {
 
 function Module4Panel({ m }: { m: Module4 | null }) {
   if (!m) return <aside className="m4"><h3>Module 4</h3><p className="muted">Waiting for the first result…</p></aside>
-  const lat = Object.entries(m.latency_ms).filter(([k]) => k !== 'total')
   return (
     <aside className="m4">
       <h3>Module 4 · adaptive mitigation</h3>
@@ -52,16 +51,10 @@ function Module4Panel({ m }: { m: Module4 | null }) {
         <dt>Detected faults</dt><dd>{m.faults.length ? <>{m.faults.slice(0, 2).join('; ')}{m.faults.length > 2 && ` (+${m.faults.length - 2} more)`}</> : 'none'}</dd>
         <dt>Route chosen</dt><dd className="mono">{m.route}</dd>
         <dt>Boundary uncertainty</dt><dd>±{m.delta_cm.toFixed(1)} cm</dd>
-        <dt>Wall clearance</dt><dd>{m.clearance_cm.toFixed(1)} cm</dd>
+        <dt>Latency</dt><dd>{m.latency_ms.total.toFixed(0)} ms <span className="muted">(target {LIMIT_MS})</span></dd>
       </dl>
       <p className={`badge ${m.confidence.toLowerCase()}`}>{m.confidence === 'ABSTAIN' ? 'ABSTAIN — too uncertain to act' : `${m.confidence} confidence`}</p>
       {m.abort_alarm && <p className="alarm" role="alert">ABORT ALARM — boundary may reach the wall</p>}
-      <h4>Latency <span className="muted">limit {LIMIT_MS} ms</span></h4>
-      {lat.map(([k, v]) => (
-        <div className="bar" key={k}><span>{k}</span>
-          <i style={{ width: `${Math.min(100, (v / LIMIT_MS) * 100)}%` }} /><b>{v.toFixed(2)} ms</b></div>
-      ))}
-      <p className={`total ${m.latency_ms.total <= LIMIT_MS ? 'ok' : 'over'}`}>total {m.latency_ms.total.toFixed(2)} ms</p>
     </aside>
   )
 }
