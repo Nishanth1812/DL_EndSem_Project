@@ -8,8 +8,8 @@ type Res = {
 }
 
 const LABEL: Record<string, string> = {
-  clean: 'Clean (no failure)', channel_loss_6: '6 channels lost', group_loss: 'Whole sensor group lost',
-  temporal_gap_40: '40-step data gap', pre_disruption_25: 'Pre-disruption, 25% degraded',
+  clean: 'Clean (no failure)', channel_loss_6: '6 sensors lost', group_loss: 'Whole magnetics group lost',
+  temporal_gap_40: 'Temporal gap (40% of window missing)', pre_disruption_25: 'Pre-disruption (last 25% of window missing)',
 }
 
 export function Results() {
