@@ -8,6 +8,37 @@ const LABEL: Record<string, string> = {
   temporal_gap_40: 'Temporal gap (40% of window missing)', pre_disruption_25: 'Pre-disruption (last 25% of window missing)',
 }
 
+const MODELS: Record<string, string> = {
+  mlp_fa_v3: 'MLP (used in the live demo)', cnn_mlp_mask_pinn_s1: 'MLP + physics loss', lstm_fa: 'LSTM',
+  cnn_lstm_mask_s1: 'CNN-LSTM', transformer_mask_s1: 'Transformer', transformer_mask_pinn_s1: 'Transformer + physics loss',
+}
+const COLS: [string, string][] = [['clean', 'Clean'], ['channel_loss_6', '6 sensors lost'], ['group_loss', 'Magnetics group lost'], ['temporal_gap_40', '40% gap'], ['pre_disruption_25', 'Last 25% missing']]
+
+/** One row per backbone; the best (lowest) error in each column is bold. */
+function Backbones() {
+  const { data: m } = useJson<Record<string, Record<string, number>>>('models')
+  if (!m) return null
+  const ids = Object.keys(MODELS).filter((k) => m[k])
+  const best = (c: string) => Math.min(...ids.map((k) => m[k][c]))
+  return (
+    <section className="card">
+      <h3>Comparison across model backbones</h3>
+      <p className="muted small">Boundary error (cm) with the same failure handling on each backbone. Lowest per column in bold.</p>
+      <table>
+        <thead><tr><th>Backbone</th>{COLS.map(([, l]) => <th key={l}>{l}</th>)}</tr></thead>
+        <tbody>
+          {ids.map((k) => (
+            <tr key={k}>
+              <td>{MODELS[k]}</td>
+              {COLS.map(([c]) => <td key={c}>{m[k][c] === best(c) ? <b>{m[k][c].toFixed(2)}</b> : m[k][c].toFixed(2)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )
+}
+
 export function Results() {
   const { data: d, err } = useJson<Res>('results')
   if (err) return <p className="fail" role="alert">{err}</p>
@@ -34,7 +65,8 @@ export function Results() {
           </tbody>
         </table>
       </section>
-      <p className="muted small">One checkpoint, one seed, CPU only. All errors are above the 2 cm design target.</p>
+      <Backbones />
+      <p className="muted small">One checkpoint and one seed per model, CPU only. All errors are above the 2 cm design target.</p>
     </div>
   )
 }

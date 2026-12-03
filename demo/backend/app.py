@@ -128,6 +128,16 @@ def create_app(run_dirs=None, replay_path=REPLAY):
     def results():
         return json.load(open(os.path.join(M34, "mitigation_table.json")))
 
+    @app.get("/models")
+    def models():
+        """Per-backbone Module 4 results (one precomputed mitigation_table.json each); no inference."""
+        out = {}
+        for d in sorted(os.listdir(os.path.join(RESULTS, "module34"))):
+            f = os.path.join(RESULTS, "module34", d, "mitigation_table.json")
+            if os.path.exists(f):
+                out[d] = {k: v["boundary_mean_cm"] for k, v in json.load(open(f))["adaptive"].items() if isinstance(v, dict)}
+        return out
+
     if os.path.isdir(DIST):
         app.mount("/", StaticFiles(directory=DIST, html=True), name="ui")
     return app

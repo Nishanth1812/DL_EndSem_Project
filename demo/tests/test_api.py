@@ -66,3 +66,9 @@ def test_missing_checkpoint_serves_replay(shots):
     r = c.post("/infer", json=dict(shot=s["shots"][0]["shot"], window=s["shots"][0]["windows"][0], dead=sc["dead"], model="failure_aware", mitigate=True))
     assert r.status_code == 200 and r.json()["mode"] == "replay"
     assert c.post("/infer", json=dict(shot=1, window=1, dead=sc["dead"])).status_code == 404
+
+
+def test_models_table(client):
+    m = client.get("/models").json()
+    assert "mlp_fa_v3" in m and len(m) >= 2
+    assert all(set(r) >= {"clean", "channel_loss_6"} and r["clean"] > 0 for r in m.values())

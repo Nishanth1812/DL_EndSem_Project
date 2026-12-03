@@ -13,7 +13,7 @@ export default function App() {
   const [tab, setTab] = useState<(typeof TABS)[number]>(TABS[0])
   useEffect(() => {
     getShots().then(setInfo).catch((e: Error) => setErr(e.message))
-    prefetch('criticality').catch(() => {}); prefetch('results').catch(() => {})
+    prefetch('criticality').catch(() => {}); prefetch('results').catch(() => {}); prefetch('models').catch(() => {})
   }, [])
   return (
     <>

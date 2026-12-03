@@ -6,6 +6,6 @@ const api = { target: 'http://localhost:8000' }
 export default defineConfig({
   base: './',
   plugins: [react()],
-  server: { proxy: { '/infer': api, '/shots': api, '/criticality': api, '/results': api } },
+  server: { proxy: { '/infer': api, '/shots': api, '/criticality': api, '/results': api, '/models': api } },
   test: { environment: 'node' },
 })
