@@ -1,13 +1,16 @@
-# Unpinned: versions that worked are recorded in cnn_mlp/results/*/env.* per run.
-# Upstream tokamark / tokamark_baseline are cloned and installed by scripts/setup.sh.
-torch
-numpy
-scipy
-pandas
-matplotlib
-contourpy
-pyyaml
-torchinfo
-huggingface_hub
-hf_xet
-pytest
+# Reference environment: Python 3.11 + torch 2.6.0 (recorded in cnn_mlp/modal/app.py).
+# The notebook/Kaggle and Modal runs used exactly this pair; other pins are compatible ranges.
+# Modal-only extras (zarr==3.1.5, fsspec, s3fs) are installed by cnn_mlp/modal/app.py, not here.
+
+torch==2.6.0
+torchvision==0.21.0
+numpy>=1.26,<3
+scipy>=1.11,<2
+pandas>=2.0,<3
+matplotlib>=3.7,<4
+contourpy>=1.2,<2
+pyyaml>=6,<7
+torchinfo==1.8.0
+huggingface_hub>=0.24
+hf_xet>=0.1
+pytest>=8,<9

@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team 15 — Plain-Language Plasma Equilibrium Reconstruction</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #fb7185;
+      --purple: #c084fc;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top right, #16223b, var(--bg) 60%);
+      color: var(--text);
+      font-family: var(--sans);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Progress Bar */
+    .progress-wrap { height: 4px; background: #1e293b; width: 100%; flex-shrink: 0; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--blue), var(--green)); width: 0%; transition: width 0.25s ease; }
+
+    /* Main Stage */
+    #stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 28px 10px;
+      min-height: 0;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1240px;
+      height: 100%;
+      max-height: 760px;
+      background: rgba(17, 24, 39, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 36px;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      overflow-y: auto;
+    }
+    .slide.active { display: flex; }
+
+    /* Header */
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+    .tag.green { background: rgba(52, 211, 153, 0.14); color: var(--green); }
+    .tag.amber { background: rgba(251, 191, 36, 0.14); color: var(--amber); }
+    .tag.red { background: rgba(251, 113, 133, 0.14); color: var(--red); }
+    .tag.purple { background: rgba(192, 132, 252, 0.14); color: var(--purple); }
+    h1 { font-size: 28px; line-height: 1.2; font-weight: 750; }
+    h2 { font-size: 23px; line-height: 1.25; font-weight: 700; }
+    .slide-num { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; padding-top: 4px; }
+
+    /* Body Grid & Cards */
+    .content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: 0; }
+    .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; }
+    .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: stretch; }
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card.red { border-left: 4px solid var(--red); }
+    .card.green { border-left: 4px solid var(--green); }
+    .card.blue { border-left: 4px solid var(--blue); }
+    .card.amber { border-left: 4px solid var(--amber); }
+    .card.purple { border-left: 4px solid var(--purple); }
+    .card h3 { font-size: 16px; font-weight: 700; color: var(--text); }
+    .card p, .card li { font-size: 14.5px; line-height: 1.48; color: #dbe4f0; }
+    ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+    /* Callouts & Analogy Boxes */
+    .analogy {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: #e2f2fe;
+    }
+    .analogy strong { color: var(--blue); }
+
+    /* Metric Badges */
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .kpi .val { font-size: 24px; font-weight: 800; font-family: var(--mono); color: var(--blue); }
+    .kpi .val.green { color: var(--green); }
+    .kpi .val.amber { color: var(--amber); }
+    .kpi .val.red { color: var(--red); }
+    .kpi .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface-2); border-radius: 10px; overflow: hidden; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #0f172a; color: var(--blue); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+    .mono { font-family: var(--mono); font-weight: 600; }
+    .good { color: var(--green); font-weight: 700; }
+    .bad { color: var(--red); font-weight: 700; }
+    .warn { color: var(--amber); font-weight: 700; }
+
+    /* Figures */
+    .fig-wrap {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      max-height: 360px;
+      overflow: hidden;
+    }
+    .fig-wrap img { max-width: 100%; max-height: 340px; object-fit: contain; display: block; }
+
+    /* Speaker Script Drawer */
+    .notes-box {
+      display: none;
+      margin-top: 12px;
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px dashed rgba(52, 211, 153, 0.45);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #d1fae5;
+    }
+    body.show-notes .notes-box { display: block; }
+    .notes-box strong { color: var(--green); }
+
+    /* Bottom Controls */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 28px 14px;
+      max-width: 1296px;
+      width: 100%;
+      margin: 0 auto;
+      flex-shrink: 0;
+      gap: 12px;
+    }
+    .btn-group { display: flex; gap: 8px; align-items: center; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { background: #293548; border-color: var(--blue); }
+    button.active-btn { background: rgba(52, 211, 153, 0.18); border-color: var(--green); color: var(--green); }
+    .hint { font-size: 12.5px; color: var(--muted); }
+
+    /* Slide Picker Modal */
+    #menuModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    #menuModal.open { display: flex; }
+    .menu-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .menu-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      gap: 12px;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.45);
+    }
+    .menu-item:hover { background: var(--surface-2); }
+
+    @media (max-width: 900px) {
+      .cols-2, .cols-3, .kpi-row { grid-template-columns: 1fr; }
+      .slide { padding: 18px 20px; }
+    }
+  </style>
+</head>
+<body class="show-notes">
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <div id="stage">
+    <!-- SLIDE 1 -->
+    <section class="slide active" data-title="Title: Watching an Invisible Magnetic Bottle">
+      <div class="hdr">
+        <div>
+          <span class="tag">Team 15 • Final Review</span>
+          <h1>Keeping a 100-Million-Degree Star Off the Walls</h1>
+        </div>
+        <span class="slide-num">01 / 15</span>
+      </div>
+      <div class="content">
+        <p style="font-size:18px; color:#cbd5e1; line-height:1.55;">
+          Plain-language walkthrough of our <strong>Failure-Resilient 2D Plasma Map Reconstruction</strong> project on real MAST fusion reactor shots (TokaMark <span class="mono">task_1-3</span>).
+        </p>
+        <div class="kpi-row">
+          <div class="kpi"><div class="val">115</div><div class="lbl">Wall Sensors Read</div></div>
+          <div class="kpi"><div class="val">65×65</div><div class="lbl">2D Magnetic Map</div></div>
+          <div class="kpi"><div class="val green">0.1419</div><div class="lbl">Best Clean Score (NRMSE)</div></div>
+          <div class="kpi"><div class="val amber">~3.5 cm</div><div class="lbl">Real Edge Error (~1 px)</div></div>
+        </div>
+        <div class="cols-2">
+          <div class="card blue">
+            <h3>Presenters</h3>
+            <p><strong>Kalidasan B</strong> (AM.SC.U4AIE24025)<br /><strong>Nishanth D</strong> (AM.SC.U4AIE24061)</p>
+          </div>
+          <div class="card purple">
+            <h3>Supervisor &amp; Venue</h3>
+            <p><strong>Dr. Simi S</strong> • School of Computing<br />Amrita Vishwa Vidyapeetham (2026)</p>
+          </div>
+        </div>
+      </div>
+      <div class="notes-box">
+        <strong>What to say out loud:</strong> "Good morning. In a fusion reactor, super-hot plasma floats inside an invisible magnetic bottle. Since no camera can go inside, our project trains AI to draw that magnetic map from outside wall sensors—even when some sensors break—and checks every claim honestly in real centimeters."
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide" data-title="The Problem: Why Speed & Safety Both Matter">
+      <div class="hdr">
+        <div>
+          <span class="tag red">1. Context &amp; Stakes</span>
+          <h2>Why Fusion Reactors Need Fast, Fault-Tolerant Maps</h2>
+        </div>
+        <span class="slide-num">02 / 15</span>
+      </div>
+      <div class="content">
+        <div class="analogy">
+          <strong>Everyday Analogy:</strong> Driving a car in thick fog using only bumper sensors. If you react slowly, or if two sensors die and fool the dashboard, you hit the guardrail.
+        </div>
+        <div class="cols-2">
+          <div class="card red">
+            <h3>Why Physics Solvers Are Too Slow</h3>
+            <ul>
+              <li>Classic solver (<strong>EFIT</strong>) solves hard magnetic equations step by step.</li>
+              <li>Takes <strong>50–500 ms</strong> per frame—too slow to steer fast-moving plasma.</li>
+              <li>AI models draw the same map in milliseconds, <em>if</em> all sensors work cleanly.</li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <h3>Why Real Sensors Break</h3>
+            <ul>
+              <li>Radiation, heat cycles, vibrations, and electrical arcs kill or freeze wall probes.</li>
+              <li>A tiny <strong>5 cm</strong> mistake on the plasma edge can cause the plasma to touch and damage the reactor wall.</li>
+              <li>Prior studies only tested 100% healthy sensors or single-number forecasts—never <strong>2D maps under sensor failure</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="notes-box">
+        <strong>What to say out loud:</strong> "Traditional physics software called EFIT takes up to half a second per frame, which is too slow for real-time control. Deep learning is much faster, but prior benchmarks assumed every sensor is 100% healthy. In a real reactor, sensors drop out or spike—and a 5 cm boundary mistake is dangerous."
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide" data-title="Data & Engineering: 565 GB to 40 GB">
+      <div class="hdr">
+        <div>
+          <span class="tag">2. Data &amp; Setup</span>
+          <h2>Fitting a 565 GB Reactor Archive Into a 40 GB GPU Budget</h2>
+        </div>
+        <span class="slide-num">03 / 15</span>
+      </div>
+      <div class="content">
+        <div class="cols-2">
+          <div class="card blue">
+            <h3>Smart Subset Download (7.1% of Archive)</h3>
+            <ul>
+              <li>Full FAIR-MAST archive: <strong>565.3 GB</strong> (11,188 reactor runs, called "shots").</li>
+              <li>We built a smart partial downloader to fetch a balanced <strong>40 GB subset</strong> without blowing Kaggle's disk limit.</li>
+              <li><strong>Split by shot:</strong> 606 train / 74 validation / 60 test shots (<strong>46 test shots / 3,450 windows</strong> pass quality filters).</li>
+              <li>No window from a training shot ever leaks into test.</li>
+            </ul>
+          </div>
+          <div class="card green">
+            <h3>What Goes In and Comes Out</h3>
+            <ul>
+              <li><strong>Input:</strong> A 5-millisecond snapshot from <strong>8 sensor groups (115 probes)</strong> mounted around the vessel wall.</li>
+              <li><strong>Output:</strong> A <strong>65 × 65</strong> 2D magnetic map (&psi;), where each pixel is <strong>3.00 cm × 6.25 cm</strong> in physical space.</li>
+              <li><strong>Engineering fix:</strong> Solved a Kaggle multi-worker freezing bug (<span class="mono">DL_WORKERS=0</span>) so training runs reliably on dual T4 GPUs.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="notes-box">
+        <strong>What to say out loud:</strong> "The full MAST archive is 565 GB. To run on Kaggle and Modal GPUs, we built a range-request downloader that cleanly extracts 40 GB across 606 training, 74 validation, and 46 evaluated test shots. Each sample reads 5 ms of data from 115 wall sensors and outputs a 65-by-65 magnetic map."
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide" data-title="Three AI Models Tested">
+      <div class="hdr">
+        <div>
+          <span class="tag">3. Model Comparison</span>
+          <h2>Three Ways to Read Sensors: Snapshot vs. Memory vs. Tokens</h2>
+        </div>
+        <span class="slide-num">04 / 15</span>
+      </div>
+      <div class="content">
+        <!-- Clean SVG Pipeline -->
+        <svg viewBox="0 0 960 115" style="width:100%; height:auto; max-height:115px;">
+          <rect x="8" y="18" width="175" height="78" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="95" y="50" fill="#f8fafc" font-size="14" font-weight="700" text-anchor="middle">8 Sensor Groups</text>
+          <text x="95" y="72" fill="#94a3b8" font-size="12" text-anchor="middle">115 probes (5 ms)</text>
+
+          <line x1="183" y1="57" x2="225" y2="57" stroke="#38bdf8" stroke-width="2.5"/>
+          <polygon points="225,51 237,57 225,63" fill="#38bdf8"/>
+
+          <rect x="237" y="18" width="185" height="78" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="329" y="50" fill="#f8fafc" font-size="14" font-weight="700" text-anchor="middle">8 Small 1D CNNs</text>
+          <text x="329" y="72" fill="#94a3b8" font-size="12" text-anchor="middle">Compress each group</text>
+
+          <line x1="422" y1="57" x2="464" y2="57" stroke="#38bdf8" stroke-width="2.5"/>
+          <polygon points="464,51 476,57 464,63" fill="#38bdf8"/>
+
+          <rect x="476" y="12" width="250" height="90" rx="10" fill="#0f2942" stroke="#34d399" stroke-width="2"/>
+          <text x="601" y="42" fill="#34d399" font-size="14" font-weight="700" text-anchor="middle">Middle Brain (3 Choices)</text>
+          <text x="601" y="64" fill="#e2e8f0" font-size="12" text-anchor="middle">MLP (Snapshot) | LSTM (Memory)</text>
+          <text x="601" y="84" fill="#e2e8f0" font-size="12" text-anchor="middle">or Sensor Transformer (Tokens)</text>
+
+          <line x1="726" y1="57" x2="768" y2="57" stroke="#34d399" stroke-width="2.5"/>
+          <polygon points="768,51 780,57 768,63" fill="#34d399"/>
+
+          <rect x="780" y="18" width="170" height="78" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+          <text x="865" y="50" fill="#f8fafc" font-size="14" font-weight="700" text-anchor="middle">2D Map Decoder</text>
+          <text x="865" y="72" fill="#94a3b8" font-size="12" text-anchor="middle">65×65 Magnetic Grid</text>
+        </svg>
+
+        <div class="cols-3">
+          <div class="card blue">
+            <h3>1. CNN + MLP (288K)</h3>
+            <p><strong>The Snapshot Reader.</strong> Combines all 8 groups at one instant. No memory of past ticks—fast and clean.</p>
+          </div>
+          <div class="card amber">
+            <h3>2. CNN + LSTM (345K)</h3>
+            <p><strong>The Sequence Reader.</strong> Reads time ticks step by step with memory—can average over brief signal glitches.</p>
+          </div>
+          <div class="card purple">
+            <h3>3. Transformer (288K)</h3>
+            <p><strong>The Probe Picker.</strong> Gives every single sensor (all 115) its own token and ignores dead ones via attention masking.</p>
+          </div>
+        </div>
+      </div>
+      <div class="notes-box">
+        <strong>What to say out loud:</strong> "We built three competing AI brains on the exact same shots. CNN+MLP reads a single instant like a snapshot. CNN+LSTM reads across time with memory. And the Sensor Transformer treats every probe as an individual token so broken ones can be skipped."
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide" data-title="Clean Results: Photo vs. Video">
+      <div class="hdr">
+        <div>
+          <span class="tag green">4. Clean Performance</span>
+          <h2>Photo vs. Video: Why the Snapshot Model Won on Healthy Data</h2>
+        </div>
+        <span class="slide-num">05 / 15</span>
+      </div>
+      <div class="content">
+        <table>
+          <thead>
+            <tr><th>Model Variant (46 Test Shots)</th><th>Parameters</th><th>Clean Error (NRMSE ↓)</th><th>Avg Flux Error (MAE ↓)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>CNN + MLP (Plain Baseline)</strong></td><td class="mono">288K</td><td class="mono good">0.1419</td><td class="mono good">0.00389 Wb</td></tr>
+            <tr><td><strong>CNN + MLP (Failure-Aware + PINN, Modal)</strong></td><td class="mono">288K</td><td class="mono">0.1504</td><td class="mono">0.00445 Wb</td></tr>
+            <tr><td><strong>CNN + LSTM (Failure-Aware + PINN, Modal)</strong></td><td class="mono">345K</td><td class="mono">0.1595</td><td class="mono">0.00490 Wb</td></tr>
+            <tr><td><strong>Sensor Transformer (Failure-Aware + PINN)</strong></td><td class="mono">288K</td><td class="mono warn">0.1817</td><td class="mono warn">0.00560 Wb</td></tr>
+          </tbody>
+        </table>
+        <div class="analogy">
+          <strong>Why did MLP beat LSTM &amp; Transformer on clean signals?</strong> Plasma shape at one moment is determined by the currents at that exact moment—like a <strong>photo</strong>, not a video. Remembering earlier ticks adds slight lag, while 606 training shots is small for a 115-token Transformer.
+        </div>
+      </div>
+      <div class="notes-box">
+        <strong>What to say out loud:</strong> "On healthy sensors, the plain CNN+MLP gets the best score: 0.1419 NRMSE. Why? Because plasma equilibrium is like taking a photo, not a video—today's currents determine today's shape, so LSTM memory adds unnecessary lag on clean data."
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide" data-title="All 3 Models Training & Accuracy">
+      <div class="hdr">
+        <div>
+          <span class="tag green">5. Training &amp; Accuracy Proof</span>
+          <h2>All 3 Models Converge Smoothly — Validation Plateaus at Step ~1,000</h2>
+        </div>
+        <span class="slide-num">06 / 15</span>
+      </div>
+      <div class="content">
+        <div class="fig-wrap"><img src="figures/cmp_3models_training_and_accuracy.png" alt="All 3 models training curves and test NRMSE" /></div>
+        <div class="cols-2">
+          <div class="card blue">
+            <h3>What You Are Seeing</h3>
+            <p>All three architectures (<strong>CNN+MLP</strong>, <strong>CNN+LSTM</strong>, <strong>Sensor Transformer</strong>) drop smoothly during training and stabilize around <strong>0.88–0.93</strong> validation loss.</p>
+          </div>
+          <div class="card amber">
+            <h3>Why That Happens (Not a Bug!)</h3>
+            <p>With <strong>606 training shots</strong> (7% of the archive), all models hit the same dataset-size ceiling—more reactor shots are needed to push lower.</p>
+          </div>
+        </div>
+      </div>
+      <div class="notes-box">
+        <strong>What to say out loud:</strong> "Here are all three models side by side on the exact same shots. Every model converges cleanly without exploding, and MLP edges out LSTM and Transformer because 606 training shots favors simpler spatial weights."
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide" data-title="Visual Proof: 2D Maps Across All 3 Models">
+      <div class="hdr">
+        <div>
+          <span class="tag green">6. Visual 2D Maps</span>
+          <h2>Side-by-Side Magnetic Maps: All 3 Models Match Real Physics Shapes</h2>
+        </div>
+        <span class="slide-num">07 / 15</span>
+      </div>
+      <div class="content">
+        <div class="cols-3">
+          <div class="card blue" style="padding:10px;">
+            <h3 style="font-size:14px;">1. CNN+MLP (0.1504 NRMSE)</h3>
+            <div class="fig-wrap" style="max-height:265px;"><img src="figures/modal_mlp_psi.png" style="max-height:250px;" alt="CNN+MLP 2D flux samples" /></div>
+            <p style="font-size:12.5px;">Best shot MAE <strong>0.0019 Wb</strong>; cleanest overall edge.</p>
+          </div>
+          <div class="card amber" style="padding:10px;">
+            <h3 style="font-size:14px;">2. CNN+LSTM (0.1595 NRMSE)</h3>
+            <div class="fig-wrap" style="max-height:265px;"><img src="figures/modal_lstm_psi.png" style="max-height:250px;" alt="CNN+LSTM 2D flux samples" /></div>
+            <p style="font-size:12.5px;">Best shot MAE <strong>0.0024 Wb</strong>; stronger when probes flicker.</p>
+          </div>
+          <div class="card purple" style="padding:10px;">
+            <h3 style="font-size:14px;">3. Transformer (0.1817 NRMSE)</h3>
+            <div class="fig-wrap" style="max-height:265px;"><img src="figures/modal_transformer_psi.png" style="max-height:250px;" alt="Transformer 2D flux samples" /></div>
+            <p style="font-size:12.5px;">Best shot MAE <strong>0.0029 Wb</strong>; skips dead probes via tokens.</p>
+          </div>
+        </div>
+      </div>
+      <div class="notes-box">
+        <strong>What to say out loud:</strong> "Visually, all three models reconstruct the core and plasma boundary well on typical shots—you can see true, predicted, and error heatmaps for CNN+MLP, CNN+LSTM, and the Sensor Transformer right here."
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide" data-title="Module 1: Why Percentage Score Lies">
+      <div class="hdr">
+        <div>
+          <span class="tag purple">Module 1: Safety Ruler</span>
+          <h2>Why Percentage Error Lies: The Empty-Room Trap</h2>
+        </div>
+        <span class="slide-num">08 / 15</span>
+      </div>
+      <div class="content">
+        <div class="analogy">
+          <strong>The Face-Photo Analogy:</strong> Suppose 75% of a photo is blank white wall. If the person's face shifts slightly, the average pixel error barely changes—yet the outline is in the wrong place! On our 65×65 grid, <strong>70–75% is empty vacuum</strong> and the plasma edge is only <strong>~2.6% of pixels</strong>.
+        </div>
+        <div class="cols-2">
+          <div class="card red">
+            <h3>The Problem With NRMSE Alone</h3>
+            <ul>
+              <li>NRMSE averages all 4,225 pixels equally.</li>
+              <li>A dangerous edge shift toward the metal wall barely moves the headline NRMSE number.</li>
+            </ul>
+          </div>
+          <div class="card green">
+            <h3>Module 1 Fix: Measure in Centimeters</h3>
+            <ul>
+              <li>Module 1 traces the plasma's outer boundary and measures drift in <strong>physical centimeters</strong>.</li>
+              <li>Clean edge error: <strong>3.48–3.65 cm</strong> (MLP) and <strong>4.87 cm</strong> (LSTM).</li>
+              <li>Each pixel is <strong>3.0 × 6.25 cm</strong>, so ~3.5 cm is right at the <strong>1-pixel grid limit</strong>!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="notes-box">
+        <strong>What to say out loud:</strong> "Standard NRMSE is like grading a portrait that's 75% empty wall—a small boundary shift barely shows up. Module 1 converts errors into physical centimeters on the plasma edge. Our clean error is 3.5 to 3.7 cm, which equals roughly one grid cell—the resolution limit of a 65-by-65 grid."
+      </div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide" data-title="Module 1 Proof: Boundary Drift Chart">
+      <div class="hdr">
+        <div>
+          <span class="tag purple">Module 1: Measured Drift</span>
+          <h2>Boundary Drift in Centimeters: Clean vs. Sensor Failures</h2>
+        </div>
+        <span class="slide-num">09 / 15</span>
+      </div>
+      <div class="content">
+        <div class="fig-wrap"><img src="figures/cmp_boundary_cm.png" alt="Boundary error in cm" /></div>
+        <div class="cols-2">
+          <div class="card blue">
+            <h3>Clear Boundary Finding (35 Windows)</h3>
+            <p>Clean edge is <strong>3.5 cm</strong> (MLP) vs <strong>4.9 cm</strong> (LSTM). Under sensor loss, drift jumps to <strong>7.6–13.5 cm</strong>—far above the 2 cm design line.</p>
+          </div>
+          <div class="card amber">
+            <h3>Honest Measurement Note</h3>
+            <p>Boundary distance is reliable, whereas X-point/axis shifts and grid-edge alarms are too noisy on this coarse grid to treat as exact safety rates.</p>
+          </div>
+        </div>
+      </div>
+      <div class="notes-box">
+        <strong>What to say out loud:</strong> "Here is Module 1 in centimeters. On healthy sensors, MLP sits at 3.5 cm. When sensors drop out, boundary error climbs to 8–13 cm. Notice the dashed 2 cm line—even healthy predictions sit above 2 cm because one grid pixel is already 3 to 6 cm wide."
+      </div>
+    </section>
+
+    <!-- SLIDE 9 -->
+    <section class="slide" data-title="Module 2: Failure-Aware + Physics Anchor">
+      <div class="hdr">
+        <div>
+          <span class="tag green">Module 2: Failure Shield</span>
+          <h2>Teaching the AI to Ignore Broken Sensors (+ Physics Anchor)</h2>
+        </div>
+        <span class="slide-num">10 / 15</span>
+      </div>
+      <div class="content">
+        <div class="cols-2">
+          <div class="card blue">
+            <h3>Two Simple Ideas Inside Module 2</h3>
+            <ul>
+              <li><strong>1. On/Off Health Mask:</strong> Each sensor group has a health flag (1 = working, 0 = dead). Dead groups are zeroed out and explicitly flagged so they don't poison the network.</li>
+              <li><strong>2. Failure Practice:</strong> Half the training batches randomly turn off sensor groups or time slices so the AI practices recovering.</li>
+              <li><strong>3. 15 Wall Loop Physics Check:</strong> Predicted map must match real readings at 15 wall loops (<span class="mono">PINN loss</span>).</li>
+            </ul>
+          </div>
+          <div class="card green">
+            <h3>What Actually Improved</h3>
+            <ul>
+              <li><strong>Whole-Group Outages:</strong> Solved cleanly! When an entire sensor family dies, robustness scores stay high (<strong>0.86–0.90</strong>) no matter how missing inputs are filled.</li>
+              <li><strong>Scattered Flicker:</strong> Still hurts MLP, because a group-level flag cannot hide isolated broken ticks inside a working group.</li>
+              <li><strong>PINN Caveat:</strong> Mask-only training wasn't run separately, so PINN's standalone gain isn't isolated yet.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="notes-box">
+        <strong>What to say out loud:</strong> "Module 2 gives the network an explicit health mask and practices on broken sensors during training, plus a physics anchor at 15 wall loops. It completely prevents feature corruption when a whole sensor family dies, though scattered random noise still slips past a group-level mask."
+      </div>
+    </section>
+
+    <!-- SLIDE 10 -->
+    <section class="slide" data-title="Robustness Stress Test: 6 Scenarios">
+      <div class="hdr">
+        <div>
+          <span class="tag amber">Robustness Sweep (63 Tests)</span>
+          <h2>When Signals Flicker Randomly, Memory Wins</h2>
+        </div>
+        <span class="slide-num">11 / 15</span>
+      </div>
+      <div class="content">
+        <div class="fig-wrap"><img src="figures/cmp_degradation.png" alt="Robustness degradation curves" /></div>
+        <div class="cols-2">
+          <div class="card red">
+            <h3>Snapshot Model (MLP) Explodes on Flicker</h3>
+            <p>At 50% random dropout, MLP error jumps to <strong>2.247 NRMSE</strong> (Robustness Score <strong>0.07</strong> out of 1.0). Scattered zeros confuse a single-snapshot reader.</p>
+          </div>
+          <div class="card green">
+            <h3>Memory Model (LSTM) Smooths It Out</h3>
+            <p>LSTM holds error at <strong>0.878 NRMSE</strong> (<strong>0.609</strong> with forward-fill) because memory averages across neighboring healthy ticks.</p>
+          </div>
+        </div>
+      </div>
+      <div class="notes-box">
+        <strong>What to say out loud:</strong> "This is the clearest robustness trade-off in the project. Under 50% scattered dropout, the snapshot MLP explodes to 2.25 NRMSE, while the recurrent LSTM stays at 0.88 because its memory averages over neighboring healthy samples."
+      </div>
+    </section>
+
+    <!-- SLIDE 11 -->
+    <section class="slide" data-title="Module 3: Which Sensors Matter Most?">
+      <div class="hdr">
+        <div>
+          <span class="tag amber">Module 3: Sensor Ranking</span>
+          <h2>Which Sensors Matter Most? (And Why We Kept All 115)</h2>
+        </div>
+        <span class="slide-num">12 / 15</span>
+      </div>
+      <div class="content">
+        <div class="fig-wrap"><img src="figures/cmp_criticality.png" alt="Sensor branch criticality in cm" /></div>
+        <div class="cols-2">
+          <div class="card blue">
+            <h3>What Happens When Each Group Dies</h3>
+            <p>Dropping <strong>flux loops</strong> shifts the edge most (<strong>+1.57 cm</strong> LSTM, <strong>+0.64 cm</strong> MLP); LSTM also relies heavily on shaping coils (<strong>+1.26 cm</strong>) and solenoid (<strong>+1.09 cm</strong>).</p>
+          </div>
+          <div class="card red">
+            <h3>Honest Pruning Answer: 0 Removed</h3>
+            <p>Step-by-step removal stops if error crosses <strong>2.0 cm</strong>. Since clean error is already <strong>~3.5 cm</strong>, the algorithm keeps <strong>all 115 probes</strong>—never fake a 47→25 cut!</p>
+          </div>
+        </div>
+      </div>
+      <div class="notes-box">
+        <strong>What to say out loud:</strong> "Module 3 turns off each sensor group to measure boundary drift in centimeters. Flux loops and coils matter most. For the minimal sensor set question, our code stops pruning if error exceeds 2 cm—since baseline error is already 3.5 cm, it honestly keeps all 115 probes rather than forcing an unsafe cut."
+      </div>
+    </section>
+
+    <!-- SLIDE 12 -->
+    <section class="slide" data-title="Module 4: The Real-Time AI Doctor">
+      <div class="hdr">
+        <div>
+          <span class="tag purple">Module 4: AI Doctor</span>
+          <h2>Smart Repair ("AI Doctor"): Helps Faults, Misses Speed &amp; Alarm Targets</h2>
+        </div>
+        <span class="slide-num">13 / 15</span>
+      </div>
+      <div class="content">
+        <div class="fig-wrap"><img src="figures/cmp_mitigation.png" alt="Module 4 mitigation comparison" /></div>
+        <div class="cols-2">
+          <div class="card green">
+            <h3>Where It Genuinely Helps</h3>
+            <p>Detects spikes/gaps and routes them to forward-fill/masks—cutting boundary error on <strong>spikes (23.2→4.9 cm)</strong>, <strong>gaps (12.4→4.3 cm)</strong>, and <strong>pre-disruption (11.2→4.4 cm)</strong>.</p>
+          </div>
+          <div class="card red">
+            <h3>Measured Failures to Fix Next</h3>
+            <p>Raises clean error (<strong>3.5→5.0 cm</strong>), rare extreme errors widen the safety cushion to <strong>±88.4 cm (100% alarms)</strong>, and loop speed is <strong>19.2 ms</strong> (target was &lt;5 ms).</p>
+          </div>
+        </div>
+      </div>
+      <div class="notes-box">
+        <strong>What to say out loud:</strong> "Module 4 acts like an AI doctor: detect the fault, choose a fix, and add a safety margin. It cuts spike and gap errors dramatically, from 23 cm down to 5 cm. However, our measured audit shows it slightly hurts clean inputs, its safety margin blows up to 88 cm causing 100% alarms, and GPU loop time is 19 ms instead of under 5 ms."
+      </div>
+    </section>
+
+    <!-- SLIDE 13 -->
+    <section class="slide" data-title="Honesty Audit: Targets vs. Reality">
+      <div class="hdr">
+        <div>
+          <span class="tag red">Audit &amp; Integrity</span>
+          <h2>Early Design Targets vs. Measured Reality</h2>
+        </div>
+        <span class="slide-num">14 / 15</span>
+      </div>
+      <div class="content">
+        <table>
+          <thead>
+            <tr><th>Metric / Claim</th><th>Early Design Target</th><th>Measured Reality</th><th>Why They Differ</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Clean Boundary Error</strong></td><td class="mono">0.85–0.92 cm</td><td class="mono warn">3.48–3.65 cm</td><td>1-pixel limit on 3.0 × 6.25 cm grid</td></tr>
+            <tr><td><strong>Minimal Sensor Set</strong></td><td class="mono">47 → 25 probes</td><td class="mono warn">0 pruned (115 kept)</td><td>Baseline already exceeds 2.0 cm cap</td></tr>
+            <tr><td><strong>False Wall Alarms</strong></td><td class="mono">75.5% → 8.2%</td><td class="mono bad">100% (δ = 88.4 cm)</td><td>Rare extreme errors widen safety cushion</td></tr>
+            <tr><td><strong>Loop Latency</strong></td><td class="mono">2.10 ms</td><td class="mono bad">19.2–19.7 ms</td><td>Unoptimized PyTorch GPU forward pass</td></tr>
+          </tbody>
+        </table>
+        <div class="analogy">
+          <strong>Why this makes our project stronger:</strong> Our report (<span class="mono">report.tex</span>) and v2 measurement harness caught these gaps instead of hiding them—pinpointing the exact data, grid-resolution, and calibration fixes needed next.
+        </div>
+      </div>
+      <div class="notes-box">
+        <strong>What to say out loud:</strong> "Instead of quoting early design targets, we built an independent measurement harness that tested the real checkpoints. That audit revealed why 3.5 cm is the 1-pixel limit, why 0 probes could be pruned, and why the conformal safety margin needs per-fault calibration."
+      </div>
+    </section>
+
+    <!-- SLIDE 14 -->
+    <section class="slide" data-title="Takeaways & Next Steps">
+      <div class="hdr">
+        <div>
+          <span class="tag green">Wrap-Up</span>
+          <h2>Key Takeaways &amp; What We Would Do Next</h2>
+        </div>
+        <span class="slide-num">15 / 15</span>
+      </div>
+      <div class="content">
+        <div class="cols-2">
+          <div class="card green">
+            <h3>3 Big Wins Today</h3>
+            <ul>
+              <li><strong>Real 2D Benchmark:</strong> Clean <span class="mono">CNN+MLP</span> hits <strong>0.1419 NRMSE</strong> (~3.5 cm, 1-pixel floor) on 40 GB of real MAST shots.</li>
+              <li><strong>Clear Failure Playbook:</strong> Health masks solve whole-group outages; LSTM beats MLP under random flicker (<strong>0.878 vs 2.247</strong>).</li>
+              <li><strong>All 4 Modules Coded &amp; Audited:</strong> Full v2 code (including Shapley &amp; Green's checks) ready to scale.</li>
+            </ul>
+          </div>
+          <div class="card blue">
+            <h3>3 Clear Next Steps</h3>
+            <ul>
+              <li><strong>Scale Beyond 40 GB:</strong> Train on all 565 GB (11,188 shots) to break the 606-shot generalization ceiling.</li>
+              <li><strong>Multi-Seed &amp; Mask-Only Runs:</strong> Run 3–5 seeds, official temporal split, and isolate PINN's standalone effect.</li>
+              <li><strong>Deploy Faster &amp; Smarter:</strong> Calibrate safety cushions per fault type and export via ONNX/TensorRT for &lt;5 ms control.</li>
+            </ul>
+          </div>
+        </div>
+        <div style="text-align:center; padding-top:8px; color:var(--muted); font-size:15px;">
+          <strong style="color:var(--text);">Thank You — Questions &amp; Discussion</strong> • Team 15 (Kalidasan B &amp; Nishanth D) • Supervisor: Dr. Simi S
+        </div>
+      </div>
+      <div class="notes-box">
+        <strong>What to say out loud:</strong> "To wrap up: we proved snapshot models win on clean equilibrium, masks fix whole-group sensor loss, memory models handle random flicker, and honest centimeter testing exposes where grid resolution and calibration still limit safety. Thank you—we're ready for questions."
+      </div>
+    </section>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button id="prevBtn">← Prev</button>
+      <button id="nextBtn">Next →</button>
+      <button id="menuBtn">Slides</button>
+      <button id="notesBtn" class="active-btn">What to Say (N)</button>
+    </div>
+    <div class="hint">Keys: ← / → / Space to navigate • N to toggle speaker script</div>
+  </div>
+
+  <div id="menuModal">
+    <div class="menu-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:17px;">Jump to Slide</h3>
+        <button id="closeMenuBtn">Close</button>
+      </div>
+      <div id="menuList"></div>
+    </div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const progressBar = document.getElementById('progressBar');
+    const notesBtn = document.getElementById('notesBtn');
+    const menuModal = document.getElementById('menuModal');
+    const menuList = document.getElementById('menuList');
+    let idx = 0;
+
+    function show(i) {
+      idx = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach((s, k) => s.classList.toggle('active', k === idx));
+      progressBar.style.width = (((idx + 1) / slides.length) * 100) + '%';
+      slides[idx].scrollTop = 0;
+    }
+
+    slides.forEach((s, k) => {
+      const item = document.createElement('div');
+      item.className = 'menu-item';
+      item.innerHTML = `<span class="mono" style="color:var(--blue)">${String(k + 1).padStart(2, '0')}</span><span>${s.dataset.title}</span>`;
+      item.onclick = () => { show(k); menuModal.classList.remove('open'); };
+      menuList.appendChild(item);
+    });
+
+    document.getElementById('prevBtn').onclick = () => show(idx - 1);
+    document.getElementById('nextBtn').onclick = () => show(idx + 1);
+    document.getElementById('menuBtn').onclick = () => menuModal.classList.add('open');
+    document.getElementById('closeMenuBtn').onclick = () => menuModal.classList.remove('open');
+    menuModal.onclick = (e) => { if (e.target === menuModal) menuModal.classList.remove('open'); };
+
+    function toggleNotes() {
+      document.body.classList.toggle('show-notes');
+      notesBtn.classList.toggle('active-btn', document.body.classList.contains('show-notes'));
+    }
+    notesBtn.onclick = toggleNotes;
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(idx + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(idx - 1); }
+      else if (e.key === 'Home') show(0);
+      else if (e.key === 'End') show(slides.length - 1);
+      else if (e.key.toLowerCase() === 'n') toggleNotes();
+      else if (e.key === 'Escape') menuModal.classList.remove('open');
+    });
+
+    show(0);
+  </script>
+</body>
+</html>

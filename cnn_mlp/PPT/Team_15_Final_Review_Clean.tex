@@ -1,0 +1,529 @@
+% =============================================================================
+% Final Review Presentation (Clean 16:9 Beamer, Layman-Friendly & Artifact-Verified)
+% Team Number: 15 | School of Computing, Amrita Vishwa Vidyapeetham
+% Project: Failure-Resilient 2D Plasma Equilibrium Reconstruction
+% Candidates: Kalidasan B (AM.SC.U4AIE24025) & Nishanth D (AM.SC.U4AIE24061)
+% Supervisor: Dr. Simi S
+% =============================================================================
+
+\documentclass[aspectratio=169, 10pt]{beamer}
+
+% ---------------- 1. Theme, Margins & Typography ----------------
+\usetheme{Madrid}
+\usefonttheme{professionalfonts}
+
+% Clean 16:9 Margins (Maximizes horizontal width, preserves vertical space)
+\setbeamersize{text margin left=18pt, text margin right=18pt}
+
+% Remove bulky top headline and default navigation symbols
+\setbeamertemplate{headline}{}
+\setbeamertemplate{navigation symbols}{}
+
+% Slim single-line footline
+\setbeamertemplate{footline}{
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.34\paperwidth,ht=2.2ex,dp=0.8ex,left]{author in head/foot}%
+    \usebeamerfont{author in head/foot}\hspace*{2ex}Team 15: Kalidasan B \& Nishanth D
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.38\paperwidth,ht=2.2ex,dp=0.8ex,center]{title in head/foot}%
+    \usebeamerfont{title in head/foot}TokaMark task\_1-3 (MAST)
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.28\paperwidth,ht=2.2ex,dp=0.8ex,right]{date in head/foot}%
+    \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber\hspace*{2ex}
+  \end{beamercolorbox}}%
+  \vskip0pt%
+}
+
+% ---------------- 2. Color Palette ----------------
+\definecolor{NavyBlue}{RGB}{15, 44, 89}
+\definecolor{TealAccent}{RGB}{0, 130, 195}
+\definecolor{LightSlate}{RGB}{245, 247, 250}
+\definecolor{DarkRed}{RGB}{180, 40, 40}
+\definecolor{ForestGreen}{RGB}{28, 125, 58}
+\definecolor{WarmAmber}{RGB}{180, 105, 14}
+
+\setbeamercolor{palette primary}{bg=NavyBlue, fg=white}
+\setbeamercolor{palette secondary}{bg=TealAccent, fg=white}
+\setbeamercolor{palette tertiary}{bg=NavyBlue, fg=white}
+\setbeamercolor{structure}{fg=NavyBlue}
+\setbeamercolor{titlelike}{bg=NavyBlue, fg=white}
+\setbeamercolor{item}{fg=NavyBlue}
+
+\setlength{\itemsep}{5pt}
+\linespread{1.02}
+
+% ---------------- 3. Packages ----------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=NavyBlue,
+  urlcolor=TealAccent,
+  pdftitle={Team 15 - Failure-Resilient 2D Tokamak Equilibrium Reconstruction},
+  pdfauthor={Kalidasan B and Nishanth D}
+}
+
+% Safe column width helpers (total width kept <= 14.2 cm for 16:9)
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ---------------- Title Metadata ----------------
+\title[Failure-Resilient Plasma Reconstruction]{Failure-Resilient 2D Plasma Equilibrium Reconstruction\\Under Real Sensor Failures}
+\subtitle{A Plain-Language Engineering \& Safety Audit on TokaMark task\_1-3 (MAST)}
+\author[Team 15]{Kalidasan B (AM.SC.U4AIE24025) \and Nishanth D (AM.SC.U4AIE24061)}
+\institute[Amrita Vishwa Vidyapeetham]{
+  School of Computing, Amrita Vishwa Vidyapeetham\\
+  \vspace{4pt}
+  \textbf{Supervisor:} Dr. Simi S \quad $\vert$ \quad \textbf{Team:} 15
+}
+\date{Final Review Presentation -- 2026}
+
+% =============================================================================
+\begin{document}
+
+% -----------------------------------------------------------------------------
+% SLIDE 1: Title Slide
+% -----------------------------------------------------------------------------
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 2: Context & Stakes
+% -----------------------------------------------------------------------------
+\begin{frame}{1. The Real-World Problem: Watching an Invisible Magnetic Bottle}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{NavyBlue} Why Fusion Reactors Need Live Maps}
+      \begin{itemize}
+        \item Inside a tokamak, super-hot plasma (100 million degrees) is held away from metal walls by an invisible magnetic cage.
+        \item No camera or probe can survive inside the core.
+        \item Instead, \textbf{115 wall sensors} outside the plasma let us draw a live 2D magnetic map ($\psi$, a $65\times 65$ grid).
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{DarkRed} Why Speed and Safety Both Matter}
+      \begin{itemize}
+        \item Classic physics software (\textbf{EFIT}) takes $50\text{--}500\text{ ms}$ per frame --- too slow for live steering.
+        \item Neural networks infer the map in a few milliseconds, \textbf{if} sensors stay healthy.
+        \item \textbf{The Danger:} Real reactor sensors suffer noise, dropouts, and heat spikes. Even a $5\text{ cm}$ boundary mistake can let plasma strike the wall.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 3: Research Gap & Project Scope
+% -----------------------------------------------------------------------------
+\begin{frame}{2. The Gap: Prior Benchmarks Assumed Perfect Sensors}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{DarkRed} What Existing Studies Missed}
+      \begin{itemize}
+        \item \textbf{TokaMark (2026):} Benchmarked 11,188 MAST reactor shots, but evaluated only on 100\% clean signals.
+        \item \textbf{Gupta et al. (2026):} Added 6 realistic failure tests, but only for single-number forecasting (\texttt{task\_4-4}).
+        \item Neither tested whether \textbf{2D plasma shape} survives when wall sensors fail.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{ForestGreen} What We Built \& Tested}
+      \begin{itemize}
+        \item Compared three neural models (\textbf{CNN+MLP}, \textbf{CNN+LSTM}, \textbf{Sensor Transformer}) on 2D reconstruction (\texttt{task\_1-3}).
+        \item Implemented and stress-tested \textbf{4 safety modules}: physical cm scoring, failure-aware + PINN training, sensor ranking, and an adaptive ``AI Doctor''.
+        \item Built an honest measurement harness to verify every claim against real runs.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 4: Data & Engineering Pipeline
+% -----------------------------------------------------------------------------
+\begin{frame}{3. Data \& Engineering: Fitting 565 GB onto a 40 GB Budget}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{NavyBlue} Budget-Limited MAST Subset}
+      \begin{itemize}
+        \item Full FAIR-MAST archive is \textbf{565.3 GB} ($11,188$ shots), far larger than free Kaggle GPU disk limits.
+        \item Built a smart partial downloader to fetch a balanced \textbf{40 GB subset} ($7.1\%$): \textbf{606 train / 74 val / 60 test} shots.
+        \item After quality filtering, \textbf{46 unseen test shots} ($3,450$ five-ms windows) are scored on the official random split.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{NavyBlue} Inputs, Output \& Hang-Proof Fix}
+      \begin{itemize}
+        \item \textbf{Inputs:} 8 sensor families (115 probes: flux loops, pickup coils, saddle loops, coil/solenoid/plasma currents) over 5\,ms.
+        \item \textbf{Output:} $65\times 65$ magnetic flux grid ($\Delta R = 3.00\text{ cm}$, $\Delta Z = 6.25\text{ cm}$ per cell).
+        \item \textbf{Engineering Win:} Solved a Kaggle multi-worker freezing bug (\texttt{DL\_WORKERS=0}) and added resumable GPU training.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 5: Three AI Architectures
+% -----------------------------------------------------------------------------
+\begin{frame}{4. Three AI Models Tested on Identical Shots}
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.38cm,
+    font=\sffamily\scriptsize,
+    blk/.style={draw=NavyBlue, fill=LightSlate, rounded corners=3pt, align=center, minimum height=1.05cm, inner sep=4pt, line width=0.8pt},
+    arr/.style={-{Stealth[length=2.2mm]}, line width=0.9pt, draw=NavyBlue}
+  ]
+    \node[blk] (in) {\textbf{8 Sensor Groups}\\115 Probes (5\,ms)};
+    \node[blk, right=of in] (enc) {\textbf{8 Small 1D CNNs}\\Branch Features};
+    \node[blk, fill=TealAccent!12, right=of enc, text width=3.85cm] (core) {\textbf{Backbone Comparison}\\MLP (288K) vs. LSTM (345K)\\or Transformer (288K)};
+    \node[blk, fill=ForestGreen!10, right=of core] (out) {\textbf{2D Grid Decoder}\\$65\times 65$ Map $\hat{\psi}$};
+    \draw[arr] (in) -- (enc);
+    \draw[arr] (enc) -- (core);
+    \draw[arr] (core) -- (out);
+  \end{tikzpicture}
+
+  \vspace{10pt}
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \textbf{\color{NavyBlue} 1. CNN + MLP (288K)}
+      \begin{itemize}
+        \item Treats each 5\,ms window as a standalone snapshot.
+        \item No memory lag; fastest inference.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \textbf{\color{WarmAmber} 2. CNN + LSTM (345K)}
+      \begin{itemize}
+        \item Reads samples sequentially with recurrent memory.
+        \item Can smooth out missing ticks.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \textbf{\color{TealAccent} 3. Sensor Transformer (288K)}
+      \begin{itemize}
+        \item One token per sensor probe (115 tokens).
+        \item Drops dead probes via attention mask.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 6: Clean Benchmark Results
+% -----------------------------------------------------------------------------
+\begin{frame}{5. Clean Results: Photo vs. Video Explains Why MLP Won}
+  \begin{table}[h]
+    \centering
+    \small
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{P{5.4cm} C{2.2cm} C{2.4cm} C{2.6cm}}
+      \toprule
+      \textbf{Model Variant (46 Test Shots)} & \textbf{Size} & \textbf{Grid Error (NRMSE) $\downarrow$} & \textbf{Flux Error (MAE) $\downarrow$} \\
+      \midrule
+      \textbf{CNN+MLP} (Plain Baseline) & 288K & \textbf{0.1419} & \textbf{0.00389} \\
+      \textbf{CNN+MLP} (Mask + PINN, Modal) & 288K & 0.1504 & 0.00445 \\
+      \textbf{CNN+LSTM} (Mask + PINN, Modal) & 345K & 0.1595 & 0.00490 \\
+      \textbf{Sensor Transformer} (Mask + PINN) & 288K & 0.1817 & 0.00560 \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+
+  \vspace{6pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{NavyBlue} Layman Analogy: Photo vs. Video}
+      \begin{itemize}
+        \item Plasma shape at instant $t$ depends only on currents at instant $t$ (it is a \textbf{photo}, not a video).
+        \item An LSTM remembers older frames, adding small lag that blurs clean snapshots.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{NavyBlue} Why Clean Accuracy Plateaus}
+      \begin{itemize}
+        \item Windows inside the same shot are near-duplicates, so effective sample size is $\sim 606$ shots.
+        \item Failure-aware training trades a tiny clean margin for robustness to outages.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 7: All 3 Models Training Curves & Clean Error Comparison
+% -----------------------------------------------------------------------------
+\begin{frame}{6. Training \& Accuracy Across All 3 Models (Same Split)}
+  \centering
+  \includegraphics[width=0.95\textwidth, height=0.52\textheight, keepaspectratio]{figures/cmp_3models_training_and_accuracy.png}
+
+  \vspace{8pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \small
+      \textbf{\color{NavyBlue} All 3 Models Converge Smoothly:}
+      Training error drops steadily while validation levels off near $0.88\text{--}0.93$ across CNN+MLP, CNN+LSTM, and Sensor Transformer.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      \textbf{\color{NavyBlue} Why Validation Flattens:}
+      This is a \textbf{data-size ceiling} ($606$ training shots, $7\%$ of the full archive) --- more reactor shots are needed to push lower.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 7b: Visual 2D Maps - CNN+MLP vs CNN+LSTM
+% -----------------------------------------------------------------------------
+\begin{frame}{6b. Visual 2D Maps: CNN+MLP vs. CNN+LSTM Reconstructions}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\textwidth, height=0.50\textheight, keepaspectratio]{figures/modal_mlp_psi.png}\\[4pt]
+      \small \textbf{\color{NavyBlue} CNN+MLP (Mask+PINN):} $0.1504$ NRMSE, $0.00445\text{ Wb}$ MAE
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\textwidth, height=0.50\textheight, keepaspectratio]{figures/modal_lstm_psi.png}\\[4pt]
+      \small \textbf{\color{WarmAmber} CNN+LSTM (Mask+PINN):} $0.1595$ NRMSE, $0.00490\text{ Wb}$ MAE
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 7c: Visual 2D Maps - Sensor Transformer
+% -----------------------------------------------------------------------------
+\begin{frame}{6c. Visual 2D Maps: Sensor Transformer (115 Probe Tokens)}
+  \centering
+  \includegraphics[width=0.72\textwidth, height=0.52\textheight, keepaspectratio]{figures/modal_transformer_psi.png}
+
+  \vspace{6pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \small
+      \textbf{\color{NavyBlue} Per-Sensor Token Design:}
+      Each of the 115 probes becomes a token; broken sensors are removed cleanly from self-attention without zero-padding.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      \textbf{\color{WarmAmber} Measured Result ($0.1817$ NRMSE):}
+      Reconstructs the core shape well ($0.0029\text{ Wb}$ best shot), though 606 training shots is tight for attention layers.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 8: Module 1 - Why NRMSE Lies
+% -----------------------------------------------------------------------------
+\begin{frame}{7. Module 1: Why Percentage Score Lies (The Empty-Room Trap)}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{DarkRed} The Empty-Room Trap (Analogy)}
+      \begin{itemize}
+        \item Imagine grading a portrait photo where \textbf{75\% is blank white wall}.
+        \item If the face shifts slightly, overall pixel error looks small, yet the person's outline is wrong.
+        \item Standard \textbf{NRMSE} averages $4,225$ pixels --- $70\text{--}75\%$ are empty vacuum, while the plasma edge is just $\sim 2.6\%$ of pixels.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{ForestGreen} Our Fix: Physical Centimeter Ruler}
+      \begin{itemize}
+        \item Module 1 traces the plasma outer edge (LCFS) and measures real drift in \textbf{centimeters}.
+        \item \textbf{Clean Boundary Error:} $\mathbf{3.48\text{--}3.65\text{ cm}}$ (MLP) and $\mathbf{4.87\text{ cm}}$ (LSTM).
+        \item \textbf{Reality Check:} One grid cell is $3.0 \times 6.25\text{ cm}$, so $\sim 3.5\text{ cm}$ is right at the \textbf{1-pixel resolution floor}!
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 9: Module 1 Visual Proof
+% -----------------------------------------------------------------------------
+\begin{frame}{8. Module 1 Proof: How Far the Boundary Shifts Under Damage}
+  \centering
+  \includegraphics[width=0.90\textwidth, height=0.52\textheight, keepaspectratio]{figures/cmp_boundary_cm.png}
+
+  \vspace{8pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \small
+      \textbf{\color{NavyBlue} Healthy vs. Failed Sensors (35 Windows):}
+      Clean MLP error is $3.5\text{ cm}$; losing sensors pushes edge drift to $7.6\text{--}13.5\text{ cm}$ --- far past the $2\text{ cm}$ target.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      \textbf{\color{NavyBlue} Honest Measurement Caveat:}
+      Boundary distance is reliable, whereas X-point/axis shifts and grid-edge alarms are too noisy on this coarse grid.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 10: Module 2 - Failure-Aware + PINN
+% -----------------------------------------------------------------------------
+\begin{frame}{9. Module 2: Teaching the AI to Ignore Broken Sensors}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{NavyBlue} How the Shield Works}
+      \begin{itemize}
+        \item \textbf{Mask Gating ($h_i \cdot m_i$):} Each sensor group has an on/off flag $m_i \in \{0,1\}$. Dead branches are multiplied by zero and flagged to the model.
+        \item \textbf{Failure Practice:} During training ($p=0.5$), random groups and time slices are switched off.
+        \item \textbf{Physics Anchor ($\mathcal{L}_{\text{PINN}}$):} Predicted map must match real readings at 15 wall flux loops.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{ForestGreen} What Actually Improved (And What Didn't)}
+      \begin{itemize}
+        \item \textbf{Whole-Branch Outages:} Fixed cleanly! Group/category robustness scores reach $0.58\text{--}0.90$, regardless of fill mode.
+        \item \textbf{Scattered Flicker:} Still hurts MLP, because branch masks cannot tag individual dropped ticks.
+        \item \textbf{PINN Caveat:} Mask-only ablation wasn't run separately, so PINN's standalone boost isn't isolated.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 11: Robustness Stress Test
+% -----------------------------------------------------------------------------
+\begin{frame}{10. Robustness Stress Test: Memory Helps When Signals Flicker}
+  \centering
+  \includegraphics[width=0.92\textwidth, height=0.50\textheight, keepaspectratio]{figures/cmp_degradation.png}
+
+  \vspace{8pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \small
+      \textbf{\color{NavyBlue} Why MLP Spikes on Random Dropout:}
+      At 50\% random dropout, MLP error jumps to $\mathbf{2.247}$ (Robustness Score $= 0.07$ out of $1.0$). Scattered zeros enter unmasked and confuse the snapshot reader.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      \textbf{\color{WarmAmber} Why LSTM Stays Steady:}
+      LSTM keeps NRMSE at $\mathbf{0.878}$ ($0.609$ with forward-fill) because its memory averages across surrounding healthy ticks.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 12: Module 3 - Sensor Criticality
+% -----------------------------------------------------------------------------
+\begin{frame}{11. Module 3: Which Sensors Matter Most? (Honest Pruning Result)}
+  \centering
+  \includegraphics[width=0.86\textwidth, height=0.48\textheight, keepaspectratio]{figures/cmp_criticality.png}
+
+  \vspace{6pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \small
+      \textbf{\color{NavyBlue} Dependency Discovery:}
+      Losing \textbf{flux loops} hurts both models ($+0.64\text{ cm}$ MLP, $+1.57\text{ cm}$ LSTM); LSTM also leans heavily on shaping coils ($+1.26\text{ cm}$) and solenoid ($+1.09\text{ cm}$).
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      \textbf{\color{DarkRed} Why Pruning Kept All 115 Probes:}
+      Step-by-step sensor removal stops if error exceeds $2.0\text{ cm}$. Since clean error is already $\sim 3.5\text{ cm}$, \textbf{0 probes are removed} (honest negative result!).
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 13: Module 4 - Adaptive Mitigation Brain
+% -----------------------------------------------------------------------------
+\begin{frame}{12. Module 4: Real-Time ``AI Doctor'' (Detect, Route, Warn)}
+  \centering
+  \includegraphics[width=0.90\textwidth, height=0.48\textheight, keepaspectratio]{figures/cmp_mitigation.png}
+
+  \vspace{6pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \small
+      \textbf{\color{ForestGreen} Where the AI Doctor Helps:}
+      Cuts boundary error on \textbf{spikes} ($23.2 \to 4.9\text{ cm}$), \textbf{gaps} ($12.4 \to 4.3\text{ cm}$), and \textbf{pre-disruption} ($11.2 \to 4.4\text{ cm}$) by routing glitches to forward-fill/masks.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      \textbf{\color{DarkRed} Measured Trade-Offs:}
+      Raises clean error ($3.5 \to 5.0\text{ cm}$), rare extreme errors push the safety cushion $\delta \approx 88.4\text{ cm}$ (\textbf{100\% alarms}), and loop runs in $\mathbf{19.2\text{ ms}}$ (vs $5\text{ ms}$ target).
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 14: Design Targets vs. Measured Reality
+% -----------------------------------------------------------------------------
+\begin{frame}{13. Engineering Audit: Early Design Targets vs. Measured Reality}
+  \begin{table}[h]
+    \centering
+    \small
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.22}
+    \begin{tabular}{P{3.8cm} C{2.8cm} C{3.4cm} P{3.2cm}}
+      \toprule
+      \textbf{Metric / Claim} & \textbf{Early Design Target} & \textbf{Measured Reality} & \textbf{Root Cause} \\
+      \midrule
+      Clean Boundary Error & $0.85\text{--}0.92\text{ cm}$ & $\mathbf{3.48\text{--}3.65\text{ cm}}$ & 1-pixel grid floor ($3\times 6.25\text{ cm}$) \\
+      Minimal Sensor Set & $47 \to 25$ probes & \textbf{0 pruned (all 115 kept)} & Clean error already $> 2.0\text{ cm}$ \\
+      False Wall Alarms & $75.5\% \to 8.2\%$ & \textbf{100\%} ($\delta = 88.4\text{ cm}$) & Rare error spikes widen safety cushion \\
+      End-to-End Latency & $2.10\text{ ms}$ & $\mathbf{19.2\text{--}19.7\text{ ms}}$ & GPU forward-pass overhead \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+
+  \vspace{6pt}
+  \begin{center}
+    \small \textbf{\color{NavyBlue} Key Scientific Takeaway:} Replacing hardcoded targets with a true measurement harness revealed the exact data, grid-resolution, and calibration bottlenecks.
+  \end{center}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 15: Conclusions & Next Steps
+% -----------------------------------------------------------------------------
+\begin{frame}{14. Conclusions \& Clear Path Forward}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{ForestGreen} What We Proved}
+      \begin{itemize}
+        \item \textbf{Best Clean Model:} \texttt{CNN+MLP} reaches $0.1419$ NRMSE ($\approx 3.5\text{ cm}$, 1-pixel limit) on 40 GB of real MAST shots.
+        \item \textbf{Failure Resilience:} Health-mask gating solves whole-branch outages; LSTM beats MLP under scattered dropout ($0.878$ vs $2.247$).
+        \item \textbf{Full Stack Coded:} All 4 modules (cm evaluation, mask+PINN, Shapley/worst-$k$, AI Doctor) are built and unit-tested.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{NavyBlue} What Next Compute Unlocks}
+      \begin{itemize}
+        \item \textbf{Scale Beyond 40 GB:} Train on the full 565 GB archive to break the 606-shot generalization ceiling.
+        \item \textbf{Multi-Seed \& Mask-Only Ablation:} Run 3--5 seeds, official temporal split, and isolate the PINN term.
+        \item \textbf{Fix Safety Cushion:} Calibrate safety margins per fault type and deploy via ONNX/TensorRT to hit $<5\text{ ms}$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 16: Thank You / Q&A
+% -----------------------------------------------------------------------------
+\begin{frame}[plain]
+  \centering
+  \vspace{1.8cm}
+  {\Huge \textbf{\color{NavyBlue} Thank You}}\\[12pt]
+  {\large \textbf{\color{TealAccent} Questions \& Discussion}}\\[24pt]
+  \textbf{Team 15:} Kalidasan B \& Nishanth D\\
+  \vspace{4pt}
+  \textbf{Supervisor:} Dr. Simi S\\
+  \vspace{4pt}
+  \small School of Computing, Amrita Vishwa Vidyapeetham
+\end{frame}
+
+\end{document}

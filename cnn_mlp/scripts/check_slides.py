@@ -67,4 +67,4 @@ def check_presentation(path):
         print(f"Slide {i:02d}: {display_title[:45]:<45}{tab_info}{img_info}{item_info}")
 
 if __name__ == "__main__":
-    check_presentation("PPT/Team_15_Final_Review.tex")
+    check_presentation("PPT/Team_15_Final_Review_Clean.tex")

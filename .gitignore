@@ -7,6 +7,13 @@ __pycache__/
 *.zip
 !inference_package.zip
 
+# Local agent/tool scratch
+.opencode/
+.agents/
+.idea/
+.vscode/
+*.egg-info/
+
 # Model weights & run outputs
 *.pt
 *.pth

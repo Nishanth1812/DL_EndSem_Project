@@ -6,6 +6,25 @@
 
 ---
 
+## Quick start
+
+Reference environment: **Python 3.11**, **torch 2.6.0** (recorded in `cnn_mlp/modal/app.py`).
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate     POSIX: source .venv/bin/activate
+pip install -r requirements.txt
+
+# CPU smoke tests (~1 min, synthetic tensors, no data or GPU)
+pytest
+```
+
+The full training/evaluation pipeline runs on Kaggle or Modal; see `cnn_mlp/modal/README.md`
+and `scripts/setup.sh`. Upstream `tokamark` / `tokamark_baseline` checkouts are cloned by that
+setup script and are not vendored here.
+
+---
+
 ## 1. Project Overview
 
 In magnetic confinement fusion (tokamaks like MAST), superheated plasma ($100,000,000^\circ\text{C}$) must be confined by magnetic fields without touching the vessel walls. Operators require continuous, real-time knowledge of the 2D poloidal magnetic flux map $\psi(R, Z)$ (a $65 \times 65$ grid) reconstructed from 8 sparse diagnostic signals on the vacuum vessel wall.
@@ -107,3 +126,9 @@ pip install -r requirements.txt
 bash scripts/setup.sh          # clones pinned upstream repos into external/
 pytest                         # CPU smoke tests, ~1 min, needs runs/lstm_fa checkout
 ```
+
+---
+
+## License
+
+MIT (c) 2026 Kalid. See [LICENSE](LICENSE).

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Explained Simply — Team 15 Viva Cheat Sheet</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --purple: #c084fc;
+      --red: #fb7185;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      padding: 28px 20px 60px;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    header {
+      background: linear-gradient(135deg, #172554, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 28px;
+    }
+    header h1 { font-size: 26px; margin-bottom: 6px; }
+    header p { color: #cbd5e1; font-size: 15px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(56, 189, 248, 0.2); border-color: var(--blue); color: var(--blue); }
+
+    .panel { display: none; flex-direction: column; gap: 16px; }
+    .panel.active { display: flex; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .card.blue { border-top: 3px solid var(--blue); }
+    .card.green { border-top: 3px solid var(--green); }
+    .card.amber { border-top: 3px solid var(--amber); }
+    .card.purple { border-top: 3px solid var(--purple); }
+    .card.red { border-top: 3px solid var(--red); }
+
+    h2 { font-size: 18px; margin-bottom: 10px; }
+    h3 { font-size: 15px; color: var(--blue); margin-bottom: 6px; }
+    p, li { font-size: 14px; color: #dbe4f0; }
+    ul, ol { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+    .mono { font-family: var(--mono); color: var(--green); font-size: 12.5px; background: #0f172a; padding: 2px 6px; border-radius: 5px; }
+    pre {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: #e2e8f0;
+      overflow-x: auto;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+    .say {
+      margin-top: 12px;
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px dashed rgba(52, 211, 153, 0.45);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      color: #d1fae5;
+    }
+    .say strong { color: var(--green); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #0f172a; color: var(--blue); font-size: 12px; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+
+    @media (max-width: 850px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Code Explained Simply — Team 15</h1>
+      <p>Zero-jargon cheat sheet for tomorrow: click any tab to see what each file does in 4 simple steps, the key function names, and exactly what to say if an examiner opens the code.</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('map', this)">1. File Map</button>
+      <button class="tab-btn" onclick="openTab('models', this)">2. The 3 Models</button>
+      <button class="tab-btn" onclick="openTab('training', this)">3. Training &amp; Data Prep</button>
+      <button class="tab-btn" onclick="openTab('modules', this)">4. The 4 Modules</button>
+    </div>
+
+    <!-- TAB 1: FILE MAP -->
+    <div id="map" class="panel active">
+      <table>
+        <thead>
+          <tr><th>What You Need to Explain</th><th>Clean File to Open</th><th>Plain-English Role</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Model 1: CNN+MLP</strong></td><td><span class="mono">cnn_mlp/src/train_cnn_mlp.py</span></td><td>Reads 8 sensor groups as one instant photo → draws 65×65 map</td></tr>
+          <tr><td><strong>Model 2: CNN+LSTM</strong></td><td><span class="mono">cnn_mlp/src/train_cnn_lstm.py</span></td><td>Reads samples over time with memory → smooths flickering signals</td></tr>
+          <tr><td><strong>Model 3: Transformer</strong></td><td><span class="mono">cnn_mlp/src/train_transformer.py</span></td><td>Turns all 115 probes into tokens → skips dead probes in attention</td></tr>
+          <tr><td><strong>Data &amp; Full Pipeline</strong></td><td><span class="mono">cnn_mlp/src/pipeline.py</span></td><td>Downloads 40 GB slice from 565 GB, runs training, evaluation, and plots</td></tr>
+          <tr><td><strong>Module 1: Cm Ruler</strong></td><td><span class="mono">cnn_mlp/src/study/physics_evaluation.py</span></td><td>Measures plasma outer edge drift in centimeters instead of %</td></tr>
+          <tr><td><strong>Module 3: Sensor Rank</strong></td><td><span class="mono">cnn_mlp/src/study/sensor_attribution.py</span></td><td>Drops sensors to measure cm impact + Shapley &amp; pruning logic</td></tr>
+          <tr><td><strong>Module 4: AI Doctor</strong></td><td><span class="mono">cnn_mlp/src/study/adaptive_mitigation.py</span></td><td>Detects glitches, routes repairs, and adds safety cushion ±δ</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TAB 2: THE 3 MODELS -->
+    <div id="models" class="panel">
+      <div class="grid-3">
+        <div class="card blue">
+          <h2>Model 1: CNN+MLP</h2>
+          <p><strong>Analogy:</strong> Taking a <em>photo</em>. Today's sensor currents decide today's plasma shape.</p>
+          <ol style="margin-top:8px;">
+            <li>Read 8 sensor groups with 8 tiny 1D CNNs.</li>
+            <li>Multiply dead groups by 0 (<span class="mono">feat * mask</span>).</li>
+            <li>Mix features + 8 health flags in an MLP.</li>
+            <li>Decode into the 65×65 flux map.</li>
+          </ol>
+          <pre># SimpleFailureAwareMLP.forward()
+feat = cnn_encoder(sensor_data) * mask
+summary = encoder_mlp([feat, mask])
+map_65x65 = decoder(summary)</pre>
+          <div class="say"><strong>Say:</strong> "Best clean accuracy (0.1419 NRMSE plain, 0.1504 mask+PINN) because plasma equilibrium is instantaneous."</div>
+        </div>
+
+        <div class="card amber">
+          <h2>Model 2: CNN+LSTM</h2>
+          <p><strong>Analogy:</strong> Watching a short <em>video</em>. Memory averages out flickering pixels.</p>
+          <ol style="margin-top:8px;">
+            <li>Same 8 tiny 1D CNNs + zeroing dead groups.</li>
+            <li>Stick the 8 health flags onto every timestep.</li>
+            <li>Pass sequence through <span class="mono">encoder_lstm</span> &amp; <span class="mono">decoder_lstm</span>.</li>
+            <li>Decode into the 65×65 flux map.</li>
+          </ol>
+          <pre># SimpleFailureAwareLSTM.forward()
+seq = [cnn_encoder(x) * mask, mask]
+_, (h, c) = encoder_lstm(seq)
+map_65x65 = decoder(decoder_lstm(h, c))</pre>
+          <div class="say"><strong>Say:</strong> "Slightly worse on clean data (0.1595), but cuts 50% random flicker error from 2.25 down to 0.88!"</div>
+        </div>
+
+        <div class="card purple">
+          <h2>Model 3: Transformer</h2>
+          <p><strong>Analogy:</strong> Reading <em>115 words</em> and crossing out missing ones instead of reading blanks.</p>
+          <ol style="margin-top:8px;">
+            <li>Turn each of 115 probes into a token (<span class="mono">ProbeTokenizer</span>).</li>
+            <li>Tag each token with probe ID + group ID.</li>
+            <li>Hide broken probes via <span class="mono">src_key_padding_mask</span>.</li>
+            <li>Pool working tokens → decode 65×65 map.</li>
+          </ol>
+          <pre># SimpleSensorTransformer.forward()
+tokens = probe_embed(x) + id_tag + grp_tag
+encoded = transformer(tokens, mask=~alive)
+map_65x65 = decoder(pool(encoded))</pre>
+          <div class="say"><strong>Say:</strong> "Most flexible topology (0.1817 NRMSE), though 606 training shots is small for attention."</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: TRAINING & DATA PREP -->
+    <div id="training" class="panel">
+      <div class="grid-2">
+        <div class="card green">
+          <h2>How Every Training Step Works (<span class="mono">compute_loss</span>)</h2>
+          <ol>
+            <li><strong>Fake an outage:</strong> On 50% of training batches, <span class="mono">apply_structured_failure</span> zeroes random groups or half of a time window.</li>
+            <li><strong>Predict:</strong> Feed damaged data + health flags into the model.</li>
+            <li><strong>Check map error:</strong> Compare predicted 65×65 map vs. EFIT truth (<span class="mono">MultiOutputMSELoss</span>).</li>
+            <li><strong>Check 15 wall loops:</strong> Sample the predicted map at 15 real loop coordinates (<span class="mono">flux_loop_pinn_loss_measured</span>) and penalize physics mismatch.</li>
+          </ol>
+          <pre>total_loss = pixel_loss + 0.1 * physics_loss_at_15_loops</pre>
+        </div>
+
+        <div class="card blue">
+          <h2>How 565 GB Fits Into 40 GB (<span class="mono">cmd_prep</span>)</h2>
+          <ol>
+            <li><strong>Read headers only:</strong> <span class="mono">parse_tar_headers</span> checks archive contents via HTTP byte-ranges without downloading 565 GB.</li>
+            <li><strong>Pick balanced shots:</strong> <span class="mono">choose_shots</span> selects 606 train / 74 val / 60 test shots across ≥12 archives (40 GB budget).</li>
+            <li><strong>Download selected only:</strong> <span class="mono">fetch_member</span> fetches just those 740 shots.</li>
+            <li><strong>Stop Kaggle hangs:</strong> <span class="mono">DL_WORKERS=0</span> avoids multi-worker shared-memory freezes.</li>
+          </ol>
+          <div class="say"><strong>Say:</strong> "No training shot ever appears in test—our split is strictly by shot ID, just thinned to 7.1% for our GPU budget."</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: THE 4 MODULES -->
+    <div id="modules" class="panel">
+      <div class="grid-2">
+        <div class="card purple">
+          <h2>Module 1: Centimeter Safety Ruler</h2>
+          <p><span class="mono">physics_evaluation.py</span></p>
+          <ul style="margin-top:8px;">
+            <li><span class="mono">extract_lcfs_contour</span>: Traces the plasma's outer loop on the 65×65 map.</li>
+            <li><span class="mono">compute_boundary_error</span>: Measures loop distance in <strong>cm</strong> (3.00 × 6.25 cm per pixel).</li>
+            <li><strong>Truth:</strong> Clean error = <strong>3.48–3.65 cm</strong> (~1 pixel floor).</li>
+          </ul>
+        </div>
+
+        <div class="card green">
+          <h2>Module 2: Failure Shield + PINN</h2>
+          <p><span class="mono">train_cnn_mlp.py</span> / <span class="mono">pipeline.py</span></p>
+          <ul style="margin-top:8px;">
+            <li><span class="mono">_resolve_mask</span> + <span class="mono">feat * mask</span>: Zeros dead branches so they don't corrupt features.</li>
+            <li><span class="mono">flux_loop_pinn_loss_measured</span>: Anchors prediction to 15 wall loops.</li>
+            <li><strong>Truth:</strong> Whole-group outages stay stable (RS 0.58–0.90).</li>
+          </ul>
+        </div>
+
+        <div class="card amber">
+          <h2>Module 3: Sensor Ranking &amp; Pruning</h2>
+          <p><span class="mono">sensor_attribution.py</span></p>
+          <ul style="margin-top:8px;">
+            <li><span class="mono">drop_one</span>: Drops each group and logs boundary shift in cm.</li>
+            <li><span class="mono">greedy_backward</span>: Tries removing probes while error &lt; 2.0 cm.</li>
+            <li><strong>Truth:</strong> Flux loops/coils matter most; <strong>0 probes pruned</strong> (3.5 cm &gt; 2.0 cm).</li>
+          </ul>
+        </div>
+
+        <div class="card red">
+          <h2>Module 4: Real-Time AI Doctor</h2>
+          <p><span class="mono">adaptive_mitigation.py</span></p>
+          <ul style="margin-top:8px;">
+            <li><span class="mono">FaultDetector</span> → <span class="mono">RouterV2</span> → <span class="mono">ConformalGauge</span>.</li>
+            <li>Fixes spikes (<strong>23.2→4.9 cm</strong>) &amp; gaps (<strong>12.4→4.3 cm</strong>).</li>
+            <li><strong>Truth:</strong> Safety cushion δ=<strong>88.4 cm</strong> (100% alarms) and loop time is <strong>19.2 ms</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>
