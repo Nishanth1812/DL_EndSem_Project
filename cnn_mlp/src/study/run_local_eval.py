@@ -141,7 +141,7 @@ LEGACY = {  # alias -> runs/ dir of an OLD Kaggle checkpoint (trained with the l
     "lstm_fa": "lstm_fa_robust",
 }
 REF = os.path.join(REPO, "runs", "mlp_fa_robust_v3")  # tokamark + tokamark_baseline checkouts used for every model (identical sources)
-REF_SEL = os.path.join(REPO, "runs", "lstm_fa_robust", "out", "random", "selection.json")  # the 60 official test shots (same for all runs)
+REF_SEL = os.environ.get("TM_REF_SEL") or os.path.join(REPO, "runs", "lstm_fa_robust", "out", "random", "selection.json")  # the 60 official test shots (same for all runs)
 
 
 def resolve_run(spec):
