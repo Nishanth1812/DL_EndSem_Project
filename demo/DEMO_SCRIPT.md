@@ -2,7 +2,7 @@
 
 ## Before the panel arrives
 1. Double-click `run_demo.bat` at the repo root. Wait for "Application startup complete" (about 30 s). The browser opens on <http://127.0.0.1:8000>.
-2. Check the badge top-right says **LIVE · CPU inference**. If it says **REPLAY**, the checkpoints did not load; the demo still works for the five preset scenarios (see Fallback).
+2. Check the status top-right says **Live on CPU** (green dot). If it says **Replay** (amber dot), the checkpoints did not load; the demo still works for the five preset scenarios (see Fallback).
 3. Open the three tabs once so nothing is cold. Pick shot **20509** (the only shot whose clean baseline is healthy).
 4. Keep the laptop on mains power and close other heavy programs. Inference is CPU only.
 
@@ -34,7 +34,7 @@ Then **click individual dots on the vessel** (or a group in the list) to kill se
 
 ## Fallback
 - Port 8000 busy: close the old window, or run `netstat -ano | findstr :8000` and kill that PID.
-- REPLAY badge: only the preset scenarios are available; probe clicking is disabled. Say so.
+- Replay status: only the preset scenarios are available; probe clicking is disabled. Say so.
 - Page blank: reload; check the black console window for a Python error.
 
 ## Regenerating machine-local files (`demo/data/` is git-ignored)

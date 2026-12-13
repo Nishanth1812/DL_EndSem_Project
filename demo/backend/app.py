@@ -11,6 +11,7 @@ from pydantic import BaseModel
 
 from demo.backend.engine import BRANCH_NAMES, DEMO_DATA, REPO, Engine, EngineLoadError
 from demo.backend.metrics import contour_cm, score
+from demo.backend.rawdata import router as rawdata
 from physics_evaluation import GEOM
 
 RESULTS = os.path.join(REPO, "cnn_mlp", "results_v2")
@@ -138,6 +139,7 @@ def create_app(run_dirs=None, replay_path=REPLAY):
                 out[d] = {k: v["boundary_mean_cm"] for k, v in json.load(open(f))["adaptive"].items() if isinstance(v, dict)}
         return out
 
+    app.include_router(rawdata)
     if os.path.isdir(DIST):
         app.mount("/", StaticFiles(directory=DIST, html=True), name="ui")
     return app

@@ -59,3 +59,7 @@ cnn_mlp/results/*/tokamark_baseline/
 demo/data/
 demo/frontend/node_modules/
 demo/frontend/dist/
+
+# output of scripts/view_shot.py and scripts/export_shot.py
+shot_*.png
+shot_*_csv/
